@@ -3,7 +3,8 @@ import { createClient } from "@supabase/supabase-js";
 // Publik & aman untuk frontend. Bisa dioverride via env (VITE_SUPABASE_*).
 const url = import.meta.env.VITE_SUPABASE_URL || "https://pgorrawzcgvagqhcvjej.supabase.co";
 const key =
-  import.meta.env.VITE_SUPABASE_ANON_KEY || "sb_publishable_JWrC3FKZi-6K0NQn8uhMQw_eoRi6FDt";
+  import.meta.env.VITE_SUPABASE_ANON_KEY ||
+  "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBnb3JyYXd6Y2d2YWdxaGN2amVqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODQ4MDkyNzUsImV4cCI6MjEwMDM4NTI3NX0.mToU_77zriox_d4gtSH5maT-ZMokipS2GQXSZZzwqk8";
 
 export const supabase = createClient(url, key);
 
