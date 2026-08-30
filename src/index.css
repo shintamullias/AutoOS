@@ -1,0 +1,45 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root { color-scheme: light; }
+
+html, body, #root { height: 100%; }
+body {
+  margin: 0;
+  background: theme('colors.canvas');
+  color: theme('colors.ink');
+  font-family: theme('fontFamily.sans');
+  -webkit-font-smoothing: antialiased;
+}
+
+.eyebrow {
+  font-family: theme('fontFamily.display');
+  font-size: 11px;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: theme('colors.muted');
+  font-weight: 600;
+}
+
+.card {
+  background: theme('colors.surface');
+  border: 1px solid theme('colors.line');
+  border-radius: theme('borderRadius.xl2');
+  box-shadow: theme('boxShadow.card');
+}
+
+/* signature: staggered fan-out reveal for channel outputs */
+@keyframes fanIn {
+  from { opacity: 0; transform: translateY(10px) scale(.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.fan-in { animation: fanIn .42s cubic-bezier(.2,.7,.2,1) both; }
+
+@media (prefers-reduced-motion: reduce) {
+  .fan-in { animation: none; }
+}
+
+::selection { background: theme('colors.accent-soft'); }
+
+textarea, input { font-family: inherit; }
