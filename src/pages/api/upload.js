@@ -13,8 +13,8 @@ export async function POST({ request, cookies }) {
   if (file.size > 4 * 1024 * 1024) return Response.json({ error: 'Maksimal 4 MB' }, { status: 400 });
   const ext = file.type === 'image/png' ? 'png' : file.type === 'image/webp' ? 'webp' : 'jpg';
   const name = slugify(String(form.get('name') || 'foto').replace(/\.[a-z]+$/i, '')) || 'foto';
-  const blob = await put(`media/${name}.${ext}`, file, { access: 'public', addRandomSuffix: true, contentType: file.type });
-  const item = { url: blob.url, name, alt: String(form.get('alt') || ''), at: new Date().toISOString() };
+  const blob = await put(`media/${name}.${ext}`, file, { access: 'private', addRandomSuffix: true, contentType: file.type });
+  const item = { url: `/${blob.pathname}`, pathname: blob.pathname, name, alt: String(form.get('alt') || ''), at: new Date().toISOString() };
   await update((data) => { data.media = [item, ...(data.media || [])]; });
   return Response.json(item);
 }
