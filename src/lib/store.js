@@ -1,5 +1,11 @@
 import { get, put } from '@vercel/blob';
 import { seed } from './seed.js';
+import { repoPosts } from './repoPosts.js';
+
+const withRepo = (data) => {
+  const have = new Set(data.posts.map((p) => p.slug));
+  return { ...data, posts: [...data.posts, ...repoPosts.filter((p) => !have.has(p.slug))] };
+};
 
 const KEY = 'data/content.json';
 let cache = null;
@@ -12,7 +18,11 @@ const LOCAL = process.env.LOCAL_STORE;
 export const hasStore = () => Boolean(LOCAL || process.env.BLOB_READ_WRITE_TOKEN || process.env.BLOB_STORE_ID);
 
 // Baca seluruh konten. Tanpa Blob store, pakai data awal (read-only).
-export async function load({ fresh = false } = {}) {
+export async function load(opts = {}) {
+  return withRepo(await loadRaw(opts));
+}
+
+async function loadRaw({ fresh = false } = {}) {
   if (!hasStore()) return seed();
   if (!fresh && cache && Date.now() - cacheAt < 15000) return cache;
   if (LOCAL) {
@@ -52,7 +62,7 @@ export async function save(data) {
 }
 
 export async function update(fn) {
-  const data = structuredClone(await load({ fresh: true }));
+  const data = structuredClone(await loadRaw({ fresh: true }));
   await fn(data);
   await save(data);
   return data;

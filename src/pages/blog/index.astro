@@ -6,8 +6,8 @@ const data = await load();
 const cat = Astro.url.searchParams.get('kategori') || '';
 const all = publishedPosts(data);
 const posts = cat ? all.filter((p) => p.category === cat) : all;
-const cats = ['SEO', 'Sales', 'Evergreen'];
-const label = { SEO: 'Panduan Destinasi', Sales: 'Info Trip & Promo', Evergreen: 'Tips Trekking' };
+const cats = ['SEO', 'Sales', 'Evergreen', 'News'];
+const label = { SEO: 'Panduan Destinasi', Sales: 'Info Trip & Promo', Evergreen: 'Tips Trekking', News: 'Info Terkini' };
 ---
 <Base title="Blog Open Trip Bogor: Panduan Curug, Gunung & Tips Trekking | Transgo Buddies" description="Panduan curug dan gunung di Bogor dan sekitarnya, tips trekking untuk pemula, dan info open trip terbaru dari Transgo Buddies." settings={data.settings}>
   <section class="phero"><div class="wrap"><div class="eyebrow">Baca dulu sebelum berangkat</div><h1>Blog Transgo Buddies</h1></div></section>

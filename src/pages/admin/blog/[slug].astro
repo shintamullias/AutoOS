@@ -49,7 +49,7 @@ const msg = r.msg || (Astro.url.searchParams.has('ok') ? 'Artikel disimpan.' : '
         <div class="card">
           <label>Status</label><select name="status"><option value="draft" selected={p.status !== 'published'}>Draf</option><option value="published" selected={p.status === 'published'}>Terbit</option></select>
           <label>Tanggal terbit (WIB) <small>(isi tanggal ke depan untuk menjadwalkan)</small></label><input type="datetime-local" name="publishAt" value={localPub} />
-          <label>Kategori</label><select name="category">{['SEO', 'Sales', 'Evergreen'].map((c) => <option selected={c === p.category}>{c}</option>)}</select>
+          <label>Kategori</label><select name="category">{['SEO', 'Sales', 'Evergreen', 'News'].map((c) => <option selected={c === p.category}>{c}</option>)}</select>
           <label>Destinasi terkait <small>(untuk kotak jadwal)</small></label><select name="relatedDestination"><option value="">Semua</option>{data.destinations.map((d) => <option value={d.slug} selected={d.slug === p.relatedDestination}>{d.name}</option>)}</select>
           <p style="display:flex;gap:8px;margin-top:14px"><button>Simpan</button></p>
         </div>
