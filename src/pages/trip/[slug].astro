@@ -1,6 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
-import DepList from '../../components/DepList.astro';
+import TripCard from '../../components/TripCard.astro';
+import DestCard from '../../components/DestCard.astro';
 import Faq from '../../components/Faq.astro';
 import { load } from '../../lib/store.js';
 import { upcoming, rupiah, waLink, waTripText } from '../../lib/util.js';
@@ -10,6 +11,7 @@ if (!d) return new Response(null, { status: 404, statusText: 'Not found' });
 const deps = upcoming(data, { dest: d.slug, limit: 8 });
 const others = data.destinations.filter((x) => x.slug !== d.slug && x.group === d.group);
 const site = Astro.site;
+const extra = d.photos.slice(1);
 const ld = [
   { '@context': 'https://schema.org', '@type': 'TouristTrip', name: `Open Trip ${d.name}`, description: d.description, touristType: 'Pemula sampai menengah',
     offers: { '@type': 'Offer', price: d.price, priceCurrency: 'IDR', url: new URL(`/trip/${d.slug}`, site).href },
@@ -23,35 +25,49 @@ const ld = [
 ];
 ---
 <Base title={d.seoTitle || `Open Trip ${d.name} | Transgo Buddies`} description={d.seoDesc} image={d.photos[0]} settings={data.settings} jsonld={ld} waText={waTripText(d)}>
-  <section class="trip-hero" style={`background-image:url(${d.photos[0]})`}>
-    <div class="wrap">
-      <span class="chip">{d.group} · {d.region}</span>
-      <h1 style="margin-top:12px">Open Trip {d.name}</h1>
-      <p style="font-size:19px;font-weight:600;max-width:640px">{d.tagline}</p>
-    </div>
-  </section>
-  <section class="section" style="padding-top:36px">
-    <div class="wrap two">
-      <div style="display:flex;flex-direction:column;gap:24px">
-        <div class="box"><h2>Tentang trip ini</h2><p>{d.description}</p>
-          <p><strong>Tingkat kesulitan:</strong> {d.difficulty} · <strong>Durasi:</strong> {d.duration} · <strong>Meeting point:</strong> {d.meetingPoint}</p></div>
-        {d.photos.length > 1 && <div class="grid g3">{d.photos.slice(1).map((p) => <img src={p} alt={d.name} loading="lazy" style="border-radius:14px;aspect-ratio:3/2;object-fit:cover" />)}</div>}
-        <div class="box"><h2>Itinerary</h2><ul class="timeline">{d.itinerary.map((it) => <li><b>{it.time}</b><span>{it.text}</span></li>)}</ul></div>
-        <div class="box grid g2" style="gap:12px">
-          <div><h3>Sudah termasuk</h3><ul class="check">{d.includes.map((x) => <li>{x}</li>)}</ul></div>
-          <div><h3>Belum termasuk</h3><ul class="check x">{d.excludes.map((x) => <li>{x}</li>)}</ul></div>
-        </div>
-        <div><h2>Jadwal {d.name} berikutnya</h2><DepList deps={deps} data={data} /></div>
-        <div><h2>FAQ Open Trip {d.name}</h2><Faq items={d.faq} /></div>
+  <section style="background:linear-gradient(180deg,#d8effb,var(--bg))">
+    <div class="wrap trip-top">
+      <div class="gallery">
+        <img src={d.photos[0]} alt={`Open trip ${d.name}`} fetchpriority="high" />
+        {extra.slice(0, 2).map((p) => <img src={p} alt={d.name} loading="lazy" />)}
       </div>
-      <aside class="box sticky">
-        <span class="script">Harga per orang</span>
-        <div class="display" style="font-size:44px;color:var(--orange)">{rupiah(d.price)}</div>
-        <p class="muted">Transport AC PP, tiket, makan 1x + snack, dokumentasi, P3K.</p>
-        <a class="btn btn-wa" style="width:100%;justify-content:center" href={waLink(data.settings, waTripText(d, deps[0]?.date))} target="_blank" rel="noopener">Daftar via WhatsApp</a>
-        <p class="muted" style="font-size:14px;margin-top:12px">DP 50% untuk amankan kursi. <a href="/cara-daftar">Cara daftar</a></p>
-      </aside>
+      <div class="trip-info">
+        <div class="crumbs"><a href="/">Beranda</a> / <a href="/#destinasi">Destinasi</a> / {d.name}</div>
+        <div class="eyebrow">{d.group}</div>
+        <h1>Open Trip {d.name}</h1>
+        <p class="muted" style="font-size:19px;font-weight:600">{d.tagline}</p>
+        <div class="facts">
+          <div><small>Kesulitan</small><b>{d.difficulty}</b></div>
+          <div><small>Durasi</small><b>{d.duration}</b></div>
+          <div><small>Lokasi</small><b>{d.region}</b></div>
+        </div>
+        <div class="pricebox">
+          <div><small>Harga per orang, all-in</small><div class="p">{rupiah(d.price)}</div></div>
+          <a class="btn btn-wa" href={waLink(data.settings, waTripText(d, deps[0]?.date))} target="_blank" rel="noopener">Daftar via WA</a>
+        </div>
+        <p class="muted" style="font-size:14px;margin-top:12px">DP 50% untuk amankan kursi · <a href="/cara-daftar">Cara daftar</a></p>
+      </div>
     </div>
   </section>
-  {others.length > 0 && <section class="section white"><div class="wrap"><h2>Trip lain di kategori {d.group}</h2><div class="grid g3">{others.map((o) => <a class="card" href={`/trip/${o.slug}`}><div class="ph"><img src={o.photos[0]} alt={o.name} loading="lazy" /><span class="price">{rupiah(o.price)}</span></div><div class="body"><h3>{o.name}</h3></div></a>)}</div></div></section>}
+
+  {deps.length > 0 && (
+    <section class="section tight"><div class="wrap">
+      <div class="head"><div><div class="eyebrow">Pilih tanggal</div><h2>Jadwal {d.name}</h2></div></div>
+      <div class="rail">{deps.map((x) => <TripCard x={x} d={d} settings={data.settings} />)}</div>
+    </div></section>
+  )}
+
+  <section class="section tight" style="padding-top:0"><div class="wrap stack">
+    <div class="panel"><h2>Tentang trip</h2><p style="font-size:18px">{d.description}</p><p class="muted" style="margin:0"><b>Meeting point:</b> {d.meetingPoint}</p></div>
+    <div class="cols2">
+      <div class="panel"><h2>Itinerary</h2><ul class="timeline">{d.itinerary.map((it) => <li><b>{it.time}</b><span>{it.text}</span></li>)}</ul></div>
+      <div class="stack">
+        <div class="panel"><h2>Termasuk</h2><ul class="check">{d.includes.map((x) => <li>{x}</li>)}</ul></div>
+        <div class="panel"><h2>Belum termasuk</h2><ul class="check x">{d.excludes.map((x) => <li>{x}</li>)}</ul></div>
+      </div>
+    </div>
+    <div class="faqwrap" style="margin-top:32px"><div><div class="eyebrow">FAQ</div><h2>Tanya-tanya {d.name}</h2></div><Faq items={d.faq} /></div>
+  </div></section>
+
+  {others.length > 0 && <section class="section white"><div class="wrap"><div class="head"><div><div class="eyebrow">Masih satu kategori</div><h2>Trip lain yang mirip</h2></div></div><div class="bento">{others.map((o) => <DestCard d={o} big />)}</div></div></section>}
 </Base>

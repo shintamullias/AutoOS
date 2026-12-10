@@ -20,8 +20,8 @@ const events = upcoming(data).slice(0, 30).map((x) => ({
 }));
 ---
 <Base title="Jadwal Open Trip Bogor Terbaru | Transgo Buddies" description="Jadwal open trip Bogor terbaru: weekend tiap Sabtu & Minggu, weekday tiap Senin. Cek destinasi, harga, dan sisa kursi, lalu daftar lewat WhatsApp." settings={data.settings} jsonld={events}>
-  <section class="page-hero"><div class="wrap"><span class="script">Update terus</span><h1>Jadwal Open Trip Bogor</h1><p class="muted">Weekend tiap Sabtu &amp; Minggu, weekday tiap Senin. Maksimal 15 kursi per trip.</p></div></section>
-  <section class="section" style="padding-top:28px">
+  <section class="phero"><div class="wrap"><div class="eyebrow">Update tiap hari</div><h1>Jadwal open trip Bogor</h1><p>Weekend tiap Sabtu &amp; Minggu, weekday tiap Senin. Maksimal 15 kursi per trip, dihitung setelah DP masuk.</p></div></section>
+  <section class="section" style="padding-top:12px">
     <div class="wrap">
       <div class="filters">
         <a class={!type ? 'on' : ''} href={q('tipe', '')}>Semua</a>

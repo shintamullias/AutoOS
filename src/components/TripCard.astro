@@ -1,0 +1,22 @@
+---
+import { dayName, tripType, rupiah, STATUS, waLink, waTripText } from '../lib/util.js';
+const { x, d, settings } = Astro.props;
+const BLN = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+const full = x.status === 'penuh';
+const pct = x.quota ? Math.max(4, Math.round((x.seats / x.quota) * 100)) : 0;
+---
+<article class="tcard">
+  <a class="ph" href={`/trip/${d.slug}`} aria-label={d.name}>
+    <img src={d.photos[0]} alt={`Open trip ${d.name}`} loading="lazy" width="610" height="294" />
+    <div class="datechip"><small>{dayName(x.date).slice(0, 3)}</small><b>{Number(x.date.slice(8))}</b><small style="color:var(--ink)">{BLN[Number(x.date.slice(5, 7)) - 1]}</small></div>
+    <span class="typechip">{tripType(x.date)}</span>
+  </a>
+  <div class="body">
+    <h3><a href={`/trip/${d.slug}`} style="text-decoration:none">{d.name}</a></h3>
+    <div class="row">
+      <span class="priceT">{rupiah(d.price)}</span>
+      {x.status === 'buka' ? <span class="seats">Sisa {x.seats} kursi<i style={`--p:${pct}%`}></i></span> : <span class={`status s-${x.status}`}>{STATUS[x.status]}</span>}
+    </div>
+    {!full ? <a class="btn btn-wa btn-sm" href={waLink(settings, waTripText(d, x.date))} target="_blank" rel="noopener">Daftar trip ini</a> : <span class="btn btn-sm" style="background:var(--line);cursor:default">Kursi penuh</span>}
+  </div>
+</article>

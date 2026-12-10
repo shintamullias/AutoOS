@@ -1,12 +1,10 @@
 ---
 import { rupiah } from '../lib/util.js';
-const { d } = Astro.props;
+const { d, big = false } = Astro.props;
 ---
-<a class="card" href={`/trip/${d.slug}`}>
-  <div class="ph"><img src={d.photos[0]} alt={`Open trip ${d.name}`} loading="lazy" width="610" height="294" /><span class="price">{rupiah(d.price)}</span></div>
-  <div class="body">
-    <span class="tag">{d.group}</span>
-    <h3>{d.name}</h3>
-    <p class="muted" style="margin:0">{d.tagline}</p>
-  </div>
+<a class={`dtile${big ? ' big' : ''}`} href={`/trip/${d.slug}`}>
+  <img src={d.photos[0]} alt={`Open trip ${d.name}`} loading="lazy" width="610" height="294" />
+  <span class="pr">{rupiah(d.price)}</span>
+  <div class="in"><div class="grp">{d.group}</div><h3>{d.name}</h3><p>{d.tagline}</p></div>
+  <span class="go" aria-hidden="true">→</span>
 </a>

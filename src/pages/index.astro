@@ -1,111 +1,146 @@
 ---
 import Base from '../layouts/Base.astro';
-import DepList from '../components/DepList.astro';
+import TripCard from '../components/TripCard.astro';
 import DestCard from '../components/DestCard.astro';
 import Faq from '../components/Faq.astro';
 import { load } from '../lib/store.js';
 import { upcoming, waLink, rupiah, publishedPosts, fmtDateTime } from '../lib/util.js';
 const data = await load();
 const s = data.settings;
-const next = upcoming(data, { limit: 6 });
+const byDest = Object.fromEntries(data.destinations.map((d) => [d.slug, d]));
+const next = upcoming(data, { limit: 8 }).filter((x) => byDest[x.dest]);
 const minPrice = Math.min(...data.destinations.map((d) => d.price));
-const groups = [...new Set(data.destinations.map((d) => d.group))];
-const testi = data.testimonials.filter((t) => t.show);
+const testi = data.testimonials.filter((t) => t.show && !/^Ganti teks ini/i.test(t.text));
 const posts = publishedPosts(data).slice(0, 3);
+const ph = (slug) => byDest[slug]?.photos[0] || `/img/${slug}.jpg`;
 const faq = [
   { q: 'Apa itu open trip?', a: 'Open trip artinya kamu gabung satu rombongan dengan peserta lain. Transport, tiket masuk, makan, dokumentasi, dan guide sudah diurus. Kamu tinggal datang ke meeting point.' },
   { q: 'Open trip Bogor berangkat kapan saja?', a: 'Weekend setiap Sabtu dan Minggu, weekday setiap Senin. Cek tanggal dan destinasi di halaman Jadwal.' },
   { q: 'Meeting point-nya di mana?', a: 'Stasiun Manggarai atau Stasiun Bogor. Dua-duanya gampang dijangkau pakai KRL.' },
   { q: 'Harganya sudah termasuk apa saja?', a: 'Transport AC pulang pergi, tiket masuk, makan 1x + snack, dokumentasi, P3K, dan guide.' },
-  { q: 'Cara daftarnya gimana?', a: 'Klik tombol WhatsApp di jadwal yang kamu mau, lalu bayar DP 50% lewat transfer bank atau QRIS untuk mengamankan kursi.' },
+  { q: 'Cara daftarnya gimana?', a: 'Klik tombol Daftar di jadwal yang kamu mau, lalu bayar DP 50% lewat transfer bank atau QRIS untuk mengamankan kursi.' },
   { q: 'Kalau hujan, trip tetap jalan?', a: 'Kami cek peringatan BMKG dan kondisi jalur H-1. Kalau nggak aman, trip di-reschedule tanpa biaya.' },
 ];
 const faqLd = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) };
+const tick = ['Weekend tiap Sabtu & Minggu', 'Weekday tiap Senin', 'Start Stasiun Manggarai & Bogor', `Mulai ${rupiah(minPrice)}`, 'Maks 15 kursi per trip', 'Ramah pemula & solo traveler'];
+const bigIdx = new Set([0, 1, 5, 6, 7, 8]);
 ---
 <Base title="Open Trip Bogor dari Jakarta: Curug & Gunung | Transgo Buddies" description={`Open trip Bogor start Jakarta tiap Sabtu, Minggu & Senin. 9 destinasi curug dan gunung, mulai ${rupiah(minPrice)} sudah termasuk transport AC, tiket, makan, dokumentasi.`} settings={s} jsonld={[faqLd]}>
   <section class="hero">
     <div class="wrap">
-      <span class="script" style="color:#fff">Kabur sehari dari Jakarta</span>
-      <h1>Open Trip Bogor ke Curug &amp; Gunung</h1>
-      <p class="lead">Berangkat tiap Sabtu, Minggu, dan Senin dari Stasiun Manggarai &amp; Stasiun Bogor. Transport, tiket, makan, dan dokumentasi udah diurus. Kamu tinggal datang.</p>
-      <div class="chips"><span class="chip">Mulai {rupiah(minPrice)}</span><span class="chip">9 destinasi</span><span class="chip">15 kursi per trip</span><span class="chip">Ramah pemula</span></div>
-      <div style="display:flex;gap:12px;flex-wrap:wrap">
-        <a class="btn btn-yellow" href="/jadwal">Lihat Jadwal</a>
+      <span class="kicker"><span>BARU</span> Jadwal Desember–Januari udah dibuka</span>
+      <h1 class="hero-title">Open Trip<span class="y">Bogor</span></h1>
+      <p class="hero-sub">Curug dan gunung, pulang-pergi sehari dari Jakarta. Transport, tiket, makan, dan dokumentasi udah diurus. Kamu tinggal datang.</p>
+      <div class="hero-cta">
+        <a class="btn btn-dark arrow" href="/jadwal">Lihat jadwal</a>
         <a class="btn btn-wa" href={waLink(s, 'Halo kak, mau tanya jadwal open trip Bogor')} target="_blank" rel="noopener">{s.ctaText}</a>
+      </div>
+    </div>
+    <div class="stickers" aria-hidden="true">
+      <div class="sticker a"><img src={ph('curug-pelangi')} alt="" /></div>
+      <div class="sticker b"><img src={ph('papandayan')} alt="" /></div>
+      <div class="sticker c"><img src={ph('curug-cibeureum')} alt="" /></div>
+      <div class="burst"><svg viewBox="0 0 100 100"><polygon fill="#ff7a1a" points="50,0 59,16 76,8 77,27 95,26 87,43 100,55 84,64 90,82 71,81 66,99 50,89 34,99 29,81 10,82 16,64 0,55 13,43 5,26 23,27 24,8 41,16" /></svg><div>MULAI<b>{Math.round(minPrice / 1000)}RB</b></div></div>
+    </div>
+    <div class="ridge"><img src="/img/luhur-ridge.webp" alt="Punggungan Gunung Luhur" width="1160" height="768" fetchpriority="high" /></div>
+  </section>
+
+  <div class="proof"><div class="wrap"><div class="bar">
+    <div class="item"><b>9</b><span>destinasi curug &amp; gunung</span></div>
+    <div class="item"><b>3x</b><span>berangkat tiap minggu</span></div>
+    <div class="item"><b>15</b><span>kursi maksimal per trip</span></div>
+    <div class="item"><b>{Math.round(minPrice / 1000)}rb</b><span>harga mulai, all-in</span></div>
+  </div></div></div>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="head">
+        <div><div class="eyebrow">Berangkat sebentar lagi</div><h2>Jadwal <span class="hl">terdekat</span></h2></div>
+        <a class="btn btn-line arrow" href="/jadwal">Semua jadwal</a>
+      </div>
+      <div class="rail">{next.map((x) => <TripCard x={x} d={byDest[x.dest]} settings={s} />)}</div>
+    </div>
+  </section>
+
+  <div class="ticker" aria-hidden="true"><div>{[...tick, ...tick].map((t) => <span>{t} <i>✦</i></span>)}</div></div>
+
+  <section class="section white" id="destinasi">
+    <div class="wrap">
+      <div class="head">
+        <div><div class="eyebrow">Pilih vibes kamu</div><h2>9 Destinasi,<br />1 hari pulang</h2></div>
+        <p>Air terjun megah, hutan sejuk, sampai punggungan gunung dengan lautan awan. Semua start dari Jakarta.</p>
+      </div>
+      <div class="bento">{data.destinations.map((d, i) => <DestCard d={d} big={bigIdx.has(i)} />)}</div>
+    </div>
+  </section>
+
+  <section class="section dark">
+    <div class="wrap">
+      <div class="head">
+        <div><div class="eyebrow" style="color:var(--yellow)">Gampang banget</div><h2>Daftar dalam<br />4 langkah</h2></div>
+        <p>Nggak perlu ngatur mobil, rute, atau tiket. Kamu fokus nikmatin jalannya.</p>
+      </div>
+      <div class="steps">
+        <div class="step"><h3>Pilih tanggal</h3><p>Weekend Sabtu &amp; Minggu atau weekday Senin, cek sisa kursi di jadwal.</p></div>
+        <div class="step"><h3>Chat admin</h3><p>Klik Daftar, pesan WhatsApp-nya udah terisi otomatis.</p></div>
+        <div class="step"><h3>DP 50%</h3><p>Transfer bank atau QRIS. Kursi langsung dikunci buat kamu.</p></div>
+        <div class="step"><h3>Berangkat</h3><p>Kumpul di Stasiun Manggarai atau Stasiun Bogor, sisanya kami urus.</p></div>
       </div>
     </div>
   </section>
 
   <section class="section">
-    <div class="wrap">
-      <div class="section-head"><span class="script">Yang paling dekat</span><h2>Jadwal Open Trip Terdekat</h2><p>Kursi dihitung setelah DP masuk. Yang tinggal sedikit, gas amankan sekarang.</p></div>
-      <DepList deps={next} data={data} />
-      <p style="text-align:center;margin-top:24px"><a class="btn btn-ghost" href="/jadwal">Semua jadwal</a></p>
-    </div>
-  </section>
-
-  <section class="section white" id="destinasi">
-    <div class="wrap">
-      <div class="section-head"><span class="script">Pilih vibes kamu</span><h2>9 Destinasi Open Trip Bogor &amp; Sekitarnya</h2><p>Air terjun megah, hutan sejuk, sampai gunung dengan lautan awan. Semua bisa pulang-pergi sehari dari Jakarta.</p></div>
-      {groups.map((g) => (
-        <Fragment>
-          <h3 style="margin:28px 0 14px;color:var(--green)">{g}</h3>
-          <div class="grid g3">{data.destinations.filter((d) => d.group === g).map((d) => <DestCard d={d} />)}</div>
-        </Fragment>
-      ))}
-    </div>
-  </section>
-
-  <section class="section lime">
-    <div class="wrap">
-      <div class="section-head"><span class="script">Kenapa bareng kami</span><h2>Trip Santai, Semua Udah Diurus</h2></div>
-      <div class="why">
-        <div class="item"><div class="num">01</div><h3>Start Jakarta</h3><p class="muted">Meeting point Stasiun Manggarai &amp; Stasiun Bogor, tinggal naik KRL.</p></div>
-        <div class="item"><div class="num">02</div><h3>All-in</h3><p class="muted">Transport AC PP, tiket masuk, makan 1x + snack, dokumentasi, P3K.</p></div>
-        <div class="item"><div class="num">03</div><h3>Rombongan kecil</h3><p class="muted">Maksimal 15 kursi per trip supaya guide bisa jagain semua peserta.</p></div>
-        <div class="item"><div class="num">04</div><h3>Aman saat hujan</h3><p class="muted">Cek BMKG &amp; kondisi jalur H-1. Nggak aman? Reschedule gratis.</p></div>
+    <div class="wrap split">
+      <div class="pics"><img src={ph('gunung-luhur')} alt="Jalur punggungan Gunung Luhur" loading="lazy" /><img src={ph('curug-citambur')} alt="Curug Citambur" loading="lazy" /><img src={ph('curug-walet')} alt="Curug Walet" loading="lazy" /></div>
+      <div>
+        <div class="eyebrow">Kenapa bareng kami</div>
+        <h2>All-in, <span class="hl">tanpa ribet</span></h2>
+        <ul class="ticks">
+          <li>Transport AC pulang pergi dari Stasiun Manggarai &amp; Stasiun Bogor</li>
+          <li>Tiket masuk, makan 1x + snack, dan dokumentasi foto</li>
+          <li>Guide dan P3K dari awal sampai pulang</li>
+          <li>Cek BMKG &amp; kondisi jalur H-1. Nggak aman? Reschedule gratis</li>
+        </ul>
+        <a class="btn btn-yellow arrow" href="/cara-daftar">Cara daftar lengkap</a>
       </div>
     </div>
   </section>
 
   {testi.length > 0 && (
-    <section class="section white">
-      <div class="wrap">
-        <div class="section-head"><span class="script">Kata mereka</span><h2>Cerita Peserta</h2></div>
-        <div class="grid g3">{testi.slice(0, 6).map((t) => <div class="box"><p>“{t.text}”</p><strong>{t.name}</strong><div class="muted" style="font-size:14px">{t.trip}</div></div>)}</div>
-      </div>
-    </section>
+    <section class="section white"><div class="wrap">
+      <div class="head"><div><div class="eyebrow">Kata mereka</div><h2>Cerita peserta</h2></div></div>
+      <div class="grid g3">{testi.slice(0, 6).map((t) => <div class="quote"><p>{t.text}</p><strong>{t.name}</strong><div class="muted" style="font-size:14px">{t.trip}</div></div>)}</div>
+    </div></section>
   )}
 
   {posts.length > 0 && (
-    <section class="section">
-      <div class="wrap">
-        <div class="section-head"><span class="script">Baca dulu sebelum berangkat</span><h2>Dari Blog</h2></div>
-        <div class="grid g3">{posts.map((p) => (
-          <a class="card" href={`/blog/${p.slug}`}>
-            <div class="ph"><img src={p.cover} alt={p.coverAlt || p.title} loading="lazy" /></div>
-            <div class="body"><span class="tag">{p.category}</span><h3>{p.title}</h3><span class="muted" style="font-size:14px">{fmtDateTime(p.publishAt)}</span></div>
-          </a>
-        ))}</div>
-      </div>
-    </section>
+    <section class="section white"><div class="wrap">
+      <div class="head"><div><div class="eyebrow">Baca sebelum berangkat</div><h2>Dari blog</h2></div><a class="btn btn-line arrow" href="/blog">Semua artikel</a></div>
+      <div class="grid g3">{posts.map((p) => (
+        <a class="post" href={`/blog/${p.slug}`}><div class="ph"><img src={p.cover} alt={p.coverAlt || p.title} loading="lazy" /></div>
+          <div class="body"><span class="cat">{p.category}</span><h3>{p.title}</h3><span class="muted" style="font-size:14px">{fmtDateTime(p.publishAt)}</span></div></a>
+      ))}</div>
+    </div></section>
   )}
 
-  <section class="section white">
-    <div class="wrap" style="max-width:820px">
-      <div class="section-head"><span class="script">Masih bingung?</span><h2>Pertanyaan Seputar Open Trip Bogor</h2></div>
+  <section class="section">
+    <div class="wrap faqwrap">
+      <div><div class="eyebrow">Masih ragu?</div><h2>Yang sering ditanya</h2><p class="muted" style="margin-top:14px">Nggak nemu jawabannya? Chat admin aja, biasanya dibalas cepat.</p><a class="btn btn-wa" href={waLink(s, 'Halo kak, mau tanya soal open trip')} target="_blank" rel="noopener">Tanya admin</a></div>
       <Faq items={faq} />
     </div>
   </section>
 
-  <section class="section">
+  <section class="section tight" style="padding-top:0">
     <div class="wrap">
-      <div class="cta-band"><div>
-        <span class="script" style="color:#fff">Kursi terbatas</span>
-        <h2>Pilih Tanggalmu, Chat Admin Sekarang</h2>
-        <p>Admin bantu pilihin destinasi yang cocok, dari trip pertama sampai yang udah sering naik gunung.</p>
-        <a class="btn btn-wa" href={waLink(s, 'Halo kak, mau daftar open trip Bogor')} target="_blank" rel="noopener">{s.ctaText}</a>
-      </div></div>
+      <div class="bigcta">
+        <div class="txt">
+          <div class="eyebrow" style="color:var(--yellow)">Kursi terbatas</div>
+          <h2>Weekend ini<br /><span class="y">mau ke mana?</span></h2>
+          <p style="color:#cfe5df;margin:16px 0 24px;max-width:420px">Admin bantu pilihin destinasi yang cocok, dari trip pertama sampai yang udah sering naik gunung.</p>
+          <div class="hero-cta"><a class="btn btn-yellow arrow" href="/jadwal">Pilih tanggal</a><a class="btn btn-wa" href={waLink(s, 'Halo kak, mau daftar open trip Bogor')} target="_blank" rel="noopener">Chat admin</a></div>
+        </div>
+        <div class="img" style={`background-image:url(${ph('lembah-purba')})`}></div>
+      </div>
     </div>
   </section>
 </Base>

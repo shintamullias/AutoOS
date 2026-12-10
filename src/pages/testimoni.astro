@@ -5,6 +5,6 @@ const data = await load();
 const list = data.testimonials.filter((t) => t.show);
 ---
 <Base title="Testimoni Peserta Open Trip Bogor | Transgo Buddies" description="Cerita dan ulasan peserta open trip Bogor bareng Transgo Buddies ke curug dan gunung." settings={data.settings}>
-  <section class="page-hero"><div class="wrap"><span class="script">Kata mereka</span><h1>Testimoni Peserta</h1></div></section>
-  <section class="section"><div class="wrap"><div class="grid g3">{list.map((t) => <div class="box"><p>“{t.text}”</p><strong>{t.name}</strong><div class="muted" style="font-size:14px">{t.trip}</div></div>)}</div></div></section>
+  <section class="phero"><div class="wrap"><div class="eyebrow">Kata mereka</div><h1>Testimoni Peserta</h1></div></section>
+  <section class="section"><div class="wrap"><div class="grid g3">{list.map((t) => <div class="panel"><p>“{t.text}”</p><strong>{t.name}</strong><div class="muted" style="font-size:14px">{t.trip}</div></div>)}</div></div></section>
 </Base>

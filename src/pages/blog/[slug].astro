@@ -25,18 +25,18 @@ const wa = waLink(data.settings, `Halo kak, habis baca "${p.title}", mau tanya j
 ---
 <Base title={p.seoTitle || p.title} description={p.seoDesc || p.excerpt} image={p.cover} settings={data.settings} jsonld={ld} noindex={preview}>
   {preview && <div class="promo" style="background:var(--orange)">Pratinjau draf. Artikel ini belum terbit.</div>}
-  <section class="page-hero"><div class="wrap" style="max-width:860px"><a href="/blog" class="tag" style="text-decoration:none">{p.category}</a><h1 style="margin-top:12px">{p.title}</h1><p class="muted">Transgo Buddies · {fmtDateTime(p.publishAt) || 'Draf'}</p></div></section>
-  <section class="section" style="padding-top:12px"><div class="wrap" style="max-width:860px">
+  <section class="phero"><div class="wrap" style="max-width:900px"><div class="crumbs"><a href="/blog">Blog</a> / {p.category}</div><h1 style="font-size:clamp(36px,5.4vw,64px);text-transform:none">{p.title}</h1><p style="font-size:16px">Transgo Buddies · {fmtDateTime(p.publishAt) || 'Draf'}</p></div></section>
+  <section class="section" style="padding-top:8px"><div class="wrap" style="max-width:900px">
     <article class="article">
       <img src={p.cover} alt={p.coverAlt || p.title} style="width:100%;aspect-ratio:2/1;object-fit:cover;margin-bottom:24px" />
       {toc.length > 2 && <nav class="toc"><strong>Isi artikel</strong><ol>{toc.map((t) => <li><a href={`#${t.id}`}>{t.text}</a></li>)}</ol></nav>}
       <div set:html={first} />
-      <div class="cta-band" style="margin:28px 0"><div style="padding:28px 20px"><h3 style="color:var(--yellow)">Mau langsung berangkat?</h3><p>Cek jadwal terdekat atau chat admin, kursi tiap trip cuma 15.</p><a class="btn btn-wa" href={wa} target="_blank" rel="noopener">Chat Admin</a></div></div>
+      <div class="inline-cta"><div><h3>Mau langsung berangkat?</h3><p>Kursi tiap trip cuma 15. Cek jadwal atau chat admin.</p></div><a class="btn btn-wa" href={wa} target="_blank" rel="noopener">Chat admin</a></div>
       <div set:html={rest} />
       {p.faq?.length > 0 && <Fragment><h2>FAQ</h2><Faq items={p.faq} /></Fragment>}
     </article>
-    <h2 style="margin-top:40px">Jadwal open trip terdekat</h2>
+    <div class="head" style="margin:56px 0 20px"><div><div class="eyebrow">Berangkat sebentar lagi</div><h2>Jadwal terdekat</h2></div></div>
     <DepList deps={deps} data={data} />
-    <div class="cta-band" style="margin-top:32px"><div><h2>Siap Kabur dari Rutinitas?</h2><a class="btn btn-wa" href={wa} target="_blank" rel="noopener">{data.settings.ctaText}</a></div></div>
+    <div class="inline-cta" style="margin-top:32px"><div><h3>Siap kabur dari rutinitas?</h3><p>Admin bantu pilihin trip yang cocok buat kamu.</p></div><a class="btn btn-wa" href={wa} target="_blank" rel="noopener">{data.settings.ctaText}</a></div>
   </div></section>
 </Base>

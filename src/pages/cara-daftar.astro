@@ -20,12 +20,12 @@ const faq = [
 ];
 ---
 <Base title="Cara Daftar Open Trip Bogor | Transgo Buddies" description="Cara daftar open trip Bogor bareng Transgo Buddies: pilih jadwal, chat admin WhatsApp, DP 50% via transfer atau QRIS, lalu berangkat. Plus kebijakan reschedule saat hujan." settings={s} jsonld={[howto]}>
-  <section class="page-hero"><div class="wrap"><span class="script">Gampang kok</span><h1>Cara Daftar Open Trip</h1></div></section>
+  <section class="phero"><div class="wrap"><div class="eyebrow">Gampang kok</div><h1>Cara Daftar Open Trip</h1></div></section>
   <section class="section"><div class="wrap" style="max-width:860px">
-    <div class="deps">{steps.map(([n, t], i) => <div class="dep"><div class="date"><b>{i + 1}</b></div><div class="info"><strong>{n}</strong><div class="meta">{t}</div></div></div>)}</div>
-    <p style="margin:28px 0"><a class="btn btn-yellow" href="/jadwal">Lihat Jadwal</a> <a class="btn btn-wa" href={waLink(s, 'Halo kak, mau daftar open trip')} target="_blank" rel="noopener">Chat Admin</a></p>
-    <h2>Kebijakan hujan &amp; reschedule</h2>
-    <div class="box"><ul class="check"><li>Cek peringatan BMKG H-1. Ada peringatan hujan lebat di lokasi? Trip curug ditinjau ulang.</li><li>Cek kondisi air dan jalur. Air keruh atau naik berarti trip ditunda.</li><li>Peserta dikabari paling lambat H-1 lewat grup WA dan admin.</li><li>Reschedule tanpa biaya, tinggal pilih tanggal lain.</li></ul></div>
-    <h2 style="margin-top:40px">FAQ</h2><Faq items={faq} />
+    <div class="dlist">{steps.map(([n, t], i) => <div class="drow" style="grid-template-columns:64px 1fr"><div class="d"><b>{i + 1}</b></div><div><h3>{n}</h3><div class="meta">{t}</div></div></div>)}</div>
+    <p style="margin:28px 0"><a class="btn btn-dark arrow" href="/jadwal">Lihat jadwal</a> <a class="btn btn-wa" href={waLink(s, 'Halo kak, mau daftar open trip')} target="_blank" rel="noopener">Chat Admin</a></p>
+    <h2 style="margin:56px 0 20px">Kebijakan hujan &amp; reschedule</h2>
+    <div class="panel"><ul class="check"><li>Cek peringatan BMKG H-1. Ada peringatan hujan lebat di lokasi? Trip curug ditinjau ulang.</li><li>Cek kondisi air dan jalur. Air keruh atau naik berarti trip ditunda.</li><li>Peserta dikabari paling lambat H-1 lewat grup WA dan admin.</li><li>Reschedule tanpa biaya, tinggal pilih tanggal lain.</li></ul></div>
+    <h2 style="margin:56px 0 20px">FAQ</h2><Faq items={faq} />
   </div></section>
 </Base>

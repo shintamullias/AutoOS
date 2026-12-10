@@ -10,14 +10,14 @@ const cats = ['SEO', 'Sales', 'Evergreen'];
 const label = { SEO: 'Panduan Destinasi', Sales: 'Info Trip & Promo', Evergreen: 'Tips Trekking' };
 ---
 <Base title="Blog Open Trip Bogor: Panduan Curug, Gunung & Tips Trekking | Transgo Buddies" description="Panduan curug dan gunung di Bogor dan sekitarnya, tips trekking untuk pemula, dan info open trip terbaru dari Transgo Buddies." settings={data.settings}>
-  <section class="page-hero"><div class="wrap"><span class="script">Baca dulu sebelum berangkat</span><h1>Blog Transgo Buddies</h1></div></section>
-  <section class="section" style="padding-top:28px"><div class="wrap">
-    <div class="filters"><a class={!cat ? 'on' : ''} href="/blog">Semua</a>{cats.map((c) => <a class={cat === c ? 'on' : ''} href={`/blog?kategori=${c}`}>{label[c]}</a>)}</div>
+  <section class="phero"><div class="wrap"><div class="eyebrow">Baca dulu sebelum berangkat</div><h1>Blog Transgo Buddies</h1></div></section>
+  <section class="section" style="padding-top:12px"><div class="wrap">
+    <div class="filters" style="margin-bottom:28px"><a class={!cat ? 'on' : ''} href="/blog">Semua</a>{cats.map((c) => <a class={cat === c ? 'on' : ''} href={`/blog?kategori=${c}`}>{label[c]}</a>)}</div>
     {posts.length === 0 && <p class="muted">Belum ada artikel di kategori ini.</p>}
     <div class="grid g3">{posts.map((p) => (
-      <a class="card" href={`/blog/${p.slug}`}>
+      <a class="post" href={`/blog/${p.slug}`}>
         <div class="ph"><img src={p.cover} alt={p.coverAlt || p.title} loading="lazy" /></div>
-        <div class="body"><span class="tag">{label[p.category] || p.category}</span><h3>{p.title}</h3><p class="muted" style="margin:0">{p.excerpt}</p><span class="muted" style="font-size:14px">{fmtDateTime(p.publishAt)}</span></div>
+        <div class="body"><span class="cat">{label[p.category] || p.category}</span><h3>{p.title}</h3><p class="muted" style="margin:0">{p.excerpt}</p><span class="muted" style="font-size:14px">{fmtDateTime(p.publishAt)}</span></div>
       </a>
     ))}</div>
   </div></section>

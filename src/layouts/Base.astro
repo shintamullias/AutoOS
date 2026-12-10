@@ -9,7 +9,7 @@ const org = {
   telephone: '+' + settings.waNumber, sameAs: [settings.instagram], areaServed: 'Jabodetabek',
 };
 const ld = [org, ...jsonld];
-const nav = [['/jadwal', 'Jadwal'], ['/#destinasi', 'Destinasi'], ['/private-trip', 'Private Trip'], ['/cara-daftar', 'Cara Daftar'], ['/blog', 'Blog'], ['/tentang', 'Tentang']];
+const nav = [['/#destinasi', 'Destinasi'], ['/private-trip', 'Private Trip'], ['/cara-daftar', 'Cara Daftar'], ['/blog', 'Blog'], ['/tentang', 'Tentang']];
 ---
 <!doctype html>
 <html lang="id">
@@ -37,31 +37,30 @@ const nav = [['/jadwal', 'Jadwal'], ['/#destinasi', 'Destinasi'], ['/private-tri
   {settings.promoOn && settings.promoText && <div class="promo">{settings.promoText}</div>}
   <header class="site">
     <div class="wrap">
-      <a class="logo" href="/" aria-label="Transgo Buddies, ke beranda"><img src="/img/logo.png" alt="Transgo Buddies" width="78" height="48" /></a>
+      <a class="logo" href="/" aria-label="Transgo Buddies, ke beranda"><img src="/img/logo.png" alt="Transgo Buddies" width="74" height="46" /></a>
       <button class="menu-btn" aria-label="Buka menu" onclick="document.querySelector('nav.main').classList.toggle('open')">☰</button>
       <nav class="main">
         {nav.map(([href, label]) => <a href={href}>{label}</a>)}
-        <a class="btn btn-wa" href={waLink(settings, waText)} target="_blank" rel="noopener">Chat Admin</a>
+        <a class="btn btn-dark btn-sm" href="/jadwal">Cek Jadwal</a>
       </nav>
     </div>
   </header>
   <main><slot /></main>
   <footer class="site">
-    <div class="wrap cols">
-      <div>
-        <img src="/img/logo.png" alt="Transgo Buddies" width="104" height="64" style="background:#fff;border-radius:12px;padding:6px" />
-        <p>Open trip &amp; private trip curug dan gunung di Bogor dan sekitarnya. Start Jakarta, meeting point Stasiun Manggarai &amp; Stasiun Bogor.</p>
+    <div class="wrap">
+      <div class="cols">
+        <div>
+          <img src="/img/logo.png" alt="Transgo Buddies" width="96" height="60" style="background:#fff;border-radius:14px;padding:6px 10px;margin-bottom:16px" />
+          <p>Open trip &amp; private trip curug dan gunung di Bogor dan sekitarnya. Start Jakarta, meeting point Stasiun Manggarai &amp; Stasiun Bogor.</p>
+          <a class="btn btn-wa btn-sm" href={waLink(settings, waText)} target="_blank" rel="noopener">{settings.waDisplay}</a>
+        </div>
+        <div><h4>Trip</h4><div class="links"><a href="/jadwal">Jadwal</a><a href="/#destinasi">Destinasi</a><a href="/private-trip">Private Trip</a><a href="/cara-daftar">Cara Daftar</a></div></div>
+        <div><h4>Info</h4><div class="links"><a href="/blog">Blog</a><a href="/testimoni">Testimoni</a><a href="/tentang">Tentang</a></div></div>
+        <div><h4>Ikuti</h4><div class="links"><a href={settings.instagram} target="_blank" rel="noopener">Instagram @opentripbogor</a></div></div>
       </div>
-      <div>
-        <strong>Menu</strong>
-        <p style="display:flex;flex-direction:column;gap:4px">{nav.map(([href, label]) => <a href={href}>{label}</a>)}<a href="/testimoni">Testimoni</a></p>
-      </div>
-      <div>
-        <strong>Kontak</strong>
-        <p>WhatsApp: <a href={waLink(settings, waText)} target="_blank" rel="noopener">{settings.waDisplay}</a><br />Instagram: <a href={settings.instagram} target="_blank" rel="noopener">@opentripbogor</a></p>
-      </div>
+      <div class="big">Transgo Buddies</div>
+      <div style="font-size:14px;opacity:.7">© {new Date().getFullYear()} Transgo Buddies</div>
     </div>
-    <div class="wrap" style="margin-top:24px;font-size:14px;opacity:.8">© {new Date().getFullYear()} Transgo Buddies</div>
   </footer>
   <a class="btn btn-wa wa-float" href={waLink(settings, waText)} target="_blank" rel="noopener" aria-label="Chat admin lewat WhatsApp">Chat Admin</a>
 </body>
