@@ -24,8 +24,50 @@ const faq = [
 const faqLd = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) };
 const tick = ['Weekend tiap Sabtu & Minggu', 'Weekday tiap Senin', 'Start Stasiun Manggarai & Bogor', `Mulai ${rupiah(minPrice)}`, 'Maks 15 kursi per trip', 'Ramah pemula & solo traveler'];
 const bigIdx = new Set([0, 1, 5, 6, 7, 8]);
+const hero = Astro.url.searchParams.get('hero') || 'a';
+const BLN = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+const dshort = (x) => `${['Min','Sen','Sel','Rab','Kam','Jum','Sab'][new Date(x.date + 'T00:00:00Z').getUTCDay()]}, ${Number(x.date.slice(8))} ${BLN[Number(x.date.slice(5, 7)) - 1]}`;
 ---
 <Base title="Open Trip Bogor dari Jakarta: Curug & Gunung | Transgo Buddies" description={`Open trip Bogor start Jakarta tiap Sabtu, Minggu & Senin. 9 destinasi curug dan gunung, mulai ${rupiah(minPrice)} sudah termasuk transport AC, tiket, makan, dokumentasi.`} settings={s} jsonld={[faqLd]}>
+  {hero === 'b' ? (
+  <section class="hb"><div class="wrap">
+    <div>
+      <div class="eyebrow">Open trip curug &amp; gunung · start Jakarta</div>
+      <h1>Kabur sehari<br /><span class="y">ke alam Bogor</span></h1>
+      <p class="hero-sub">Tiap Sabtu, Minggu, dan Senin dari Stasiun Manggarai &amp; Stasiun Bogor. Transport, tiket, makan, dan dokumentasi udah diurus.</p>
+      <div class="hero-cta"><a class="btn btn-dark arrow" href="/jadwal">Lihat jadwal</a><a class="btn btn-wa" href={waLink(s, 'Halo kak, mau tanya jadwal open trip Bogor')} target="_blank" rel="noopener">Chat admin</a></div>
+      <div class="mini"><div><b>9</b>destinasi</div><div><b>3x</b>tiap minggu</div><div><b>{Math.round(minPrice / 1000)}rb</b>harga mulai</div></div>
+    </div>
+    <div class="mosaic">
+      <img src={ph('curug-pelangi')} alt="Curug Pelangi" /><img src={ph('gunung-luhur')} alt="Gunung Luhur" /><img src={ph('papandayan')} alt="Gunung Papandayan" />
+      <span class="tagp">Mulai {rupiah(minPrice)}</span>
+      {next[0] && <a class="float" href={`/trip/${next[0].dest}`} style="text-decoration:none"><img src={ph(next[0].dest)} alt="" /><span><small>Berangkat {dshort(next[0])}</small><b>{byDest[next[0].dest].name}</b></span></a>}
+    </div>
+  </div></section>
+  ) : hero === 'c' ? (
+  <section class="hc"><div class="wrap">
+    <div class="eyebrow" style="color:var(--yellow)">Start Jakarta · tiap Sabtu, Minggu, Senin</div>
+    <h1>Open Trip<span class="y">Bogor</span></h1>
+    <p class="hero-sub">9 curug dan gunung, pulang-pergi sehari. Transport, tiket, makan, dan dokumentasi udah diurus, kamu tinggal datang.</p>
+    <div class="hero-cta"><a class="btn btn-yellow arrow" href="/jadwal">Lihat jadwal</a><a class="btn btn-white" href={waLink(s, 'Halo kak, mau tanya jadwal open trip Bogor')} target="_blank" rel="noopener">Chat admin</a></div>
+    <div class="strip">
+      {['curug-citambur', 'curug-pelangi', 'gunung-luhur', 'papandayan', 'curug-walet'].map((k) => <figure><img src={ph(k)} alt={byDest[k]?.name} /><figcaption>{byDest[k]?.name}<span>{rupiah(byDest[k]?.price)}</span></figcaption></figure>)}
+    </div>
+  </div></section>
+  ) : hero === 'd' ? (
+  <section class="hd"><div class="wrap">
+    <div>
+      <span class="kicker" style="display:inline-flex;gap:8px;align-items:center;background:#fff;border-radius:999px;padding:6px 14px;font-weight:700;font-size:14px">Jadwal Desember–Januari udah dibuka</span>
+      <h1 style="margin-top:20px">Open Trip<span class="y">Bogor</span></h1>
+      <p class="hero-sub">Curug dan gunung, pulang-pergi sehari dari Jakarta. Mulai {rupiah(minPrice)}, all-in.</p>
+      <div class="hero-cta"><a class="btn btn-dark arrow" href="/jadwal">Lihat jadwal</a><a class="btn btn-wa" href={waLink(s, 'Halo kak, mau tanya jadwal open trip Bogor')} target="_blank" rel="noopener">Chat admin</a></div>
+    </div>
+    <div class="panel2">
+      <h4>Berangkat terdekat <a href="/jadwal">Semua →</a></h4>
+      {next.slice(0, 4).map((x) => <a class="nt" href={`/trip/${x.dest}`}><img src={ph(x.dest)} alt="" /><span><small>{dshort(x)} · sisa {x.seats} kursi</small><b>{byDest[x.dest].name}</b></span><span class="pp">{Math.round(byDest[x.dest].price / 1000)}rb</span></a>)}
+    </div>
+  </div></section>
+  ) : (
   <section class="hero">
     <div class="wrap">
       <span class="kicker"><span>BARU</span> Jadwal Desember–Januari udah dibuka</span>
@@ -44,13 +86,14 @@ const bigIdx = new Set([0, 1, 5, 6, 7, 8]);
     </div>
     <div class="ridge"><img src="/img/luhur-ridge.webp" alt="Punggungan Gunung Luhur" width="1160" height="768" fetchpriority="high" /></div>
   </section>
+  )}
 
-  <div class="proof"><div class="wrap"><div class="bar">
+  {hero === 'a' && <div class="proof"><div class="wrap"><div class="bar">
     <div class="item"><b>9</b><span>destinasi curug &amp; gunung</span></div>
     <div class="item"><b>3x</b><span>berangkat tiap minggu</span></div>
     <div class="item"><b>15</b><span>kursi maksimal per trip</span></div>
     <div class="item"><b>{Math.round(minPrice / 1000)}rb</b><span>harga mulai, all-in</span></div>
-  </div></div></div>
+  </div></div></div>}
 
   <section class="section">
     <div class="wrap">
