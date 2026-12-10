@@ -6,8 +6,9 @@ import { load } from '../../lib/store.js';
 const g = guard(Astro); if (g) return g;
 const r = await handle(Astro, async (f, data) => {
   const url = str(f, 'url');
+  const item = (data.media || []).find((m) => m.url === url);
   data.media = (data.media || []).filter((m) => m.url !== url);
-  try { await del(url); } catch (e) { console.error(e); }
+  try { await del(item?.pathname || url); } catch (e) { console.error(e); }
   return 'Foto dihapus.';
 });
 const data = await load({ fresh: true });
