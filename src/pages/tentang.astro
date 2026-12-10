@@ -1,0 +1,14 @@
+---
+import Base from '../layouts/Base.astro';
+import { load } from '../lib/store.js';
+const data = await load();
+---
+<Base title="Tentang Transgo Buddies, Open Trip Bogor dari Jakarta" description="Transgo Buddies adalah penyelenggara open trip dan private trip curug dan gunung di Bogor dan sekitarnya, start Jakarta, untuk pemula sampai yang sudah sering trekking." settings={data.settings}>
+  <section class="page-hero"><div class="wrap"><span class="script">Halo, buddies!</span><h1>Tentang Transgo Buddies</h1></div></section>
+  <section class="section"><div class="wrap" style="max-width:820px"><div class="article">
+    <p>Transgo Buddies (<a href={data.settings.instagram} target="_blank" rel="noopener">@opentripbogor</a>) menyelenggarakan open trip dan private trip ke curug dan gunung di Bogor dan sekitarnya. Kami berangkat dari Jakarta, dengan meeting point di Stasiun Manggarai dan Stasiun Bogor supaya gampang dijangkau pakai KRL.</p>
+    <p>Kami percaya liburan alam nggak harus ribet atau mahal. Kamu cukup pilih tanggal, datang ke meeting point, dan semua urusan transport, tiket, makan, dokumentasi, dan keselamatan kami yang pegang.</p>
+    <h2>Yang kami jaga</h2>
+    <ul class="check"><li>Rombongan kecil, maksimal 15 kursi per trip.</li><li>Guide yang menemani dari awal sampai akhir, lengkap dengan P3K.</li><li>Cek cuaca dan kondisi jalur sebelum berangkat.</li><li>Ramah buat peserta solo dan pemula.</li></ul>
+  </div></div></section>
+</Base>

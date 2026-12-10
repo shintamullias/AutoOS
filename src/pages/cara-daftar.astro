@@ -1,0 +1,31 @@
+---
+import Base from '../layouts/Base.astro';
+import Faq from '../components/Faq.astro';
+import { load } from '../lib/store.js';
+import { waLink } from '../lib/util.js';
+const data = await load();
+const s = data.settings;
+const steps = [
+  ['Pilih jadwal', 'Buka halaman Jadwal, pilih tanggal dan destinasi yang kamu mau.'],
+  ['Chat admin', 'Klik tombol Daftar. Pesan WhatsApp sudah terisi otomatis dengan nama trip dan tanggalnya.'],
+  ['Bayar DP 50%', 'Transfer bank atau QRIS. Kursi baru terkunci setelah DP masuk.'],
+  ['Masuk grup peserta', 'Info detail, itinerary, dan reminder dikirim di grup.'],
+  ['Berangkat', 'Datang ke meeting point 15 menit sebelum jam kumpul.'],
+];
+const howto = { '@context': 'https://schema.org', '@type': 'HowTo', name: 'Cara daftar open trip Bogor di Transgo Buddies', step: steps.map(([n, t], i) => ({ '@type': 'HowToStep', position: i + 1, name: n, text: t })) };
+const faq = [
+  { q: 'Kapan pelunasan?', a: 'Detail waktu pelunasan dikirim admin setelah DP. Tanyakan langsung kalau kamu butuh keringanan.' },
+  { q: 'Gimana kalau trip ditunda karena cuaca?', a: 'Kami cek peringatan hujan lebat BMKG dan kondisi jalur H-1. Kalau nggak aman, trip di-reschedule tanpa biaya dan kamu dikabari paling lambat H-1. Uangmu aman, tinggal pilih tanggal lain.' },
+  { q: 'Kalau saya yang batal?', a: 'Chat admin secepatnya. Kebijakan pengembalian DP tergantung waktu pembatalan.' },
+];
+---
+<Base title="Cara Daftar Open Trip Bogor | Transgo Buddies" description="Cara daftar open trip Bogor bareng Transgo Buddies: pilih jadwal, chat admin WhatsApp, DP 50% via transfer atau QRIS, lalu berangkat. Plus kebijakan reschedule saat hujan." settings={s} jsonld={[howto]}>
+  <section class="page-hero"><div class="wrap"><span class="script">Gampang kok</span><h1>Cara Daftar Open Trip</h1></div></section>
+  <section class="section"><div class="wrap" style="max-width:860px">
+    <div class="deps">{steps.map(([n, t], i) => <div class="dep"><div class="date"><b>{i + 1}</b></div><div class="info"><strong>{n}</strong><div class="meta">{t}</div></div></div>)}</div>
+    <p style="margin:28px 0"><a class="btn btn-yellow" href="/jadwal">Lihat Jadwal</a> <a class="btn btn-wa" href={waLink(s, 'Halo kak, mau daftar open trip')} target="_blank" rel="noopener">Chat Admin</a></p>
+    <h2>Kebijakan hujan &amp; reschedule</h2>
+    <div class="box"><ul class="check"><li>Cek peringatan BMKG H-1. Ada peringatan hujan lebat di lokasi? Trip curug ditinjau ulang.</li><li>Cek kondisi air dan jalur. Air keruh atau naik berarti trip ditunda.</li><li>Peserta dikabari paling lambat H-1 lewat grup WA dan admin.</li><li>Reschedule tanpa biaya, tinggal pilih tanggal lain.</li></ul></div>
+    <h2 style="margin-top:40px">FAQ</h2><Faq items={faq} />
+  </div></section>
+</Base>

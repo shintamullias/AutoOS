@@ -1,0 +1,17 @@
+---
+import Admin from '../../../layouts/Admin.astro';
+import { guard } from '../../../lib/admin.js';
+import { load } from '../../../lib/store.js';
+import { isPublished, fmtDateTime, words } from '../../../lib/util.js';
+const g = guard(Astro); if (g) return g;
+const data = await load({ fresh: true });
+const list = [...data.posts].sort((a, b) => (b.publishAt || '9').localeCompare(a.publishAt || '9'));
+const state = (p) => p.status !== 'published' ? 'Draf' : isPublished(p) ? 'Terbit' : 'Terjadwal';
+---
+<Admin title="Blog">
+  <p><a class="btn" href="/admin/blog/baru">+ Artikel baru</a></p>
+  <table>
+    <tr><th>Judul</th><th class="hide-sm">Kategori</th><th>Status</th><th class="hide-sm">Tanggal terbit</th><th class="hide-sm">Kata</th></tr>
+    {list.map((p) => <tr><td><a href={`/admin/blog/${p.slug}`}>{p.title}</a></td><td class="hide-sm">{p.category}</td><td>{state(p)}</td><td class="hide-sm">{fmtDateTime(p.publishAt)}</td><td class="hide-sm">{words(p.content)}</td></tr>)}
+  </table>
+</Admin>

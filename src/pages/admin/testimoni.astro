@@ -1,0 +1,27 @@
+---
+import Admin from '../../layouts/Admin.astro';
+import { guard, handle, str } from '../../lib/admin.js';
+import { load } from '../../lib/store.js';
+const g = guard(Astro); if (g) return g;
+const r = await handle(Astro, (f, data) => {
+  const a = str(f, 'action'); const id = str(f, 'id');
+  if (a === 'delete') { data.testimonials = data.testimonials.filter((t) => t.id !== id); return 'Testimoni dihapus.'; }
+  const t = { id: id || 't' + Date.now().toString(36), name: str(f, 'name'), trip: str(f, 'trip'), text: str(f, 'text'), show: f.get('show') === 'on' };
+  const i = data.testimonials.findIndex((x) => x.id === id);
+  if (i >= 0) data.testimonials[i] = t; else data.testimonials.push(t);
+  return 'Testimoni disimpan.';
+});
+const list = (await load({ fresh: true })).testimonials;
+---
+<Admin title="Testimoni" msg={r.msg} err={r.err}>
+  {[...list, { id: '', name: '', trip: '', text: '', show: true }].map((t) => (
+    <form method="post" class="card">
+      <h2 style="margin-top:0">{t.id ? t.name || 'Testimoni' : 'Tambah testimoni'}</h2>
+      <input type="hidden" name="id" value={t.id} />
+      <div class="row"><div><label>Nama</label><input name="name" value={t.name} required /></div><div><label>Trip</label><input name="trip" value={t.trip} /></div></div>
+      <label>Isi testimoni</label><textarea name="text" required>{t.text}</textarea>
+      <label style="font-weight:400"><input type="checkbox" name="show" checked={t.show} style="width:auto" /> Tampilkan di website</label>
+      <p><button name="action" value="save">Simpan</button> {t.id && <button name="action" value="delete" class="danger" formnovalidate>Hapus</button>}</p>
+    </form>
+  ))}
+</Admin>

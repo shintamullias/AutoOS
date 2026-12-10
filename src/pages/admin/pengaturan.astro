@@ -1,0 +1,23 @@
+---
+import Admin from '../../layouts/Admin.astro';
+import { guard, handle, str } from '../../lib/admin.js';
+import { load } from '../../lib/store.js';
+const g = guard(Astro); if (g) return g;
+const r = await handle(Astro, (f, data) => {
+  let wa = str(f, 'waNumber').replace(/\D/g, ''); if (wa.startsWith('0')) wa = '62' + wa.slice(1);
+  data.settings = { ...data.settings, waNumber: wa, waDisplay: str(f, 'waDisplay'), ctaText: str(f, 'ctaText'), instagram: str(f, 'instagram'), promoOn: f.get('promoOn') === 'on', promoText: str(f, 'promoText') };
+  return 'Pengaturan disimpan.';
+});
+const s = (await load({ fresh: true })).settings;
+---
+<Admin title="Pengaturan" msg={r.msg} err={r.err}>
+  <form method="post" class="card">
+    <div class="row"><div><label>Nomor WhatsApp <small>(boleh 08..., otomatis jadi 62...)</small></label><input name="waNumber" value={s.waNumber} required /></div><div><label>Nomor yang ditampilkan</label><input name="waDisplay" value={s.waDisplay} /></div></div>
+    <label>Teks tombol utama</label><input name="ctaText" value={s.ctaText} />
+    <label>Link Instagram</label><input name="instagram" value={s.instagram} />
+    <h2>Banner promo di atas website</h2>
+    <label style="font-weight:400"><input type="checkbox" name="promoOn" checked={s.promoOn} style="width:auto" /> Tampilkan banner</label>
+    <label>Teks banner</label><input name="promoText" value={s.promoText} />
+    <p><button>Simpan</button></p>
+  </form>
+</Admin>

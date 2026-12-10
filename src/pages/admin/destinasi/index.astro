@@ -1,0 +1,16 @@
+---
+import Admin from '../../../layouts/Admin.astro';
+import { guard } from '../../../lib/admin.js';
+import { load } from '../../../lib/store.js';
+import { rupiah } from '../../../lib/util.js';
+const g = guard(Astro); if (g) return g;
+const data = await load({ fresh: true });
+---
+<Admin title="Destinasi">
+  <div class="grid g4">{data.destinations.map((d) => (
+    <a class="card" href={`/admin/destinasi/${d.slug}`} style="text-decoration:none;color:inherit;padding:0;overflow:hidden">
+      <img class="thumb" src={d.photos[0]} alt="" style="border-radius:0" />
+      <div style="padding:12px"><b>{d.name}</b><div class="muted">{rupiah(d.price)} · {d.group}</div></div>
+    </a>
+  ))}</div>
+</Admin>

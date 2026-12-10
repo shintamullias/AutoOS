@@ -1,0 +1,57 @@
+---
+import Base from '../../layouts/Base.astro';
+import DepList from '../../components/DepList.astro';
+import Faq from '../../components/Faq.astro';
+import { load } from '../../lib/store.js';
+import { upcoming, rupiah, waLink, waTripText } from '../../lib/util.js';
+const data = await load();
+const d = data.destinations.find((x) => x.slug === Astro.params.slug);
+if (!d) return new Response(null, { status: 404, statusText: 'Not found' });
+const deps = upcoming(data, { dest: d.slug, limit: 8 });
+const others = data.destinations.filter((x) => x.slug !== d.slug && x.group === d.group);
+const site = Astro.site;
+const ld = [
+  { '@context': 'https://schema.org', '@type': 'TouristTrip', name: `Open Trip ${d.name}`, description: d.description, touristType: 'Pemula sampai menengah',
+    offers: { '@type': 'Offer', price: d.price, priceCurrency: 'IDR', url: new URL(`/trip/${d.slug}`, site).href },
+    provider: { '@type': 'TravelAgency', name: 'Transgo Buddies' },
+    itinerary: { '@type': 'ItemList', itemListElement: d.itinerary.map((it, i) => ({ '@type': 'ListItem', position: i + 1, name: `${it.time} ${it.text}` })) } },
+  ...deps.map((x) => ({ '@context': 'https://schema.org', '@type': 'Event', name: `Open Trip ${d.name}`, startDate: x.date, eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode', eventStatus: 'https://schema.org/EventScheduled',
+    location: { '@type': 'Place', name: d.name, address: d.region }, offers: { '@type': 'Offer', price: d.price, priceCurrency: 'IDR', availability: x.status === 'penuh' ? 'https://schema.org/SoldOut' : 'https://schema.org/InStock', url: new URL(`/trip/${d.slug}`, site).href },
+    organizer: { '@type': 'Organization', name: 'Transgo Buddies', url: new URL('/', site).href } })),
+  { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: d.faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
+  { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Beranda', item: new URL('/', site).href }, { '@type': 'ListItem', position: 2, name: d.name, item: new URL(`/trip/${d.slug}`, site).href }] },
+];
+---
+<Base title={d.seoTitle || `Open Trip ${d.name} | Transgo Buddies`} description={d.seoDesc} image={d.photos[0]} settings={data.settings} jsonld={ld} waText={waTripText(d)}>
+  <section class="trip-hero" style={`background-image:url(${d.photos[0]})`}>
+    <div class="wrap">
+      <span class="chip">{d.group} · {d.region}</span>
+      <h1 style="margin-top:12px">Open Trip {d.name}</h1>
+      <p style="font-size:19px;font-weight:600;max-width:640px">{d.tagline}</p>
+    </div>
+  </section>
+  <section class="section" style="padding-top:36px">
+    <div class="wrap two">
+      <div style="display:flex;flex-direction:column;gap:24px">
+        <div class="box"><h2>Tentang trip ini</h2><p>{d.description}</p>
+          <p><strong>Tingkat kesulitan:</strong> {d.difficulty} · <strong>Durasi:</strong> {d.duration} · <strong>Meeting point:</strong> {d.meetingPoint}</p></div>
+        {d.photos.length > 1 && <div class="grid g3">{d.photos.slice(1).map((p) => <img src={p} alt={d.name} loading="lazy" style="border-radius:14px;aspect-ratio:3/2;object-fit:cover" />)}</div>}
+        <div class="box"><h2>Itinerary</h2><ul class="timeline">{d.itinerary.map((it) => <li><b>{it.time}</b><span>{it.text}</span></li>)}</ul></div>
+        <div class="box grid g2" style="gap:12px">
+          <div><h3>Sudah termasuk</h3><ul class="check">{d.includes.map((x) => <li>{x}</li>)}</ul></div>
+          <div><h3>Belum termasuk</h3><ul class="check x">{d.excludes.map((x) => <li>{x}</li>)}</ul></div>
+        </div>
+        <div><h2>Jadwal {d.name} berikutnya</h2><DepList deps={deps} data={data} /></div>
+        <div><h2>FAQ Open Trip {d.name}</h2><Faq items={d.faq} /></div>
+      </div>
+      <aside class="box sticky">
+        <span class="script">Harga per orang</span>
+        <div class="display" style="font-size:44px;color:var(--orange)">{rupiah(d.price)}</div>
+        <p class="muted">Transport AC PP, tiket, makan 1x + snack, dokumentasi, P3K.</p>
+        <a class="btn btn-wa" style="width:100%;justify-content:center" href={waLink(data.settings, waTripText(d, deps[0]?.date))} target="_blank" rel="noopener">Daftar via WhatsApp</a>
+        <p class="muted" style="font-size:14px;margin-top:12px">DP 50% untuk amankan kursi. <a href="/cara-daftar">Cara daftar</a></p>
+      </aside>
+    </div>
+  </section>
+  {others.length > 0 && <section class="section white"><div class="wrap"><h2>Trip lain di kategori {d.group}</h2><div class="grid g3">{others.map((o) => <a class="card" href={`/trip/${o.slug}`}><div class="ph"><img src={o.photos[0]} alt={o.name} loading="lazy" /><span class="price">{rupiah(o.price)}</span></div><div class="body"><h3>{o.name}</h3></div></a>)}</div></div></section>}
+</Base>

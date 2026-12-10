@@ -1,0 +1,67 @@
+---
+import Admin from '../../../layouts/Admin.astro';
+import { guard, handle, str, num, lines, pairs } from '../../../lib/admin.js';
+import { load } from '../../../lib/store.js';
+const g = guard(Astro); if (g) return g;
+const slug = Astro.params.slug;
+const r = await handle(Astro, (f, data) => {
+  const d = data.destinations.find((x) => x.slug === slug); if (!d) throw new Error('Destinasi tidak ditemukan');
+  Object.assign(d, {
+    name: str(f, 'name'), group: str(f, 'group'), region: str(f, 'region'), price: num(f, 'price'), tagline: str(f, 'tagline'),
+    description: str(f, 'description'), difficulty: str(f, 'difficulty'), duration: str(f, 'duration'), meetingPoint: str(f, 'meetingPoint'),
+    photos: lines(f.get('photos')), includes: lines(f.get('includes')), excludes: lines(f.get('excludes')),
+    itinerary: pairs(f.get('itinerary'), '|').map(([time, text]) => ({ time, text })),
+    faq: pairs(f.get('faq'), '::').map(([q, a]) => ({ q, a })),
+    seoTitle: str(f, 'seoTitle'), seoDesc: str(f, 'seoDesc'),
+  });
+  if (d.photos.length === 0) d.photos = [`/img/${slug}.jpg`];
+  return 'Destinasi disimpan.';
+});
+const data = await load({ fresh: true });
+const d = data.destinations.find((x) => x.slug === slug);
+if (!d) return Astro.redirect('/admin/destinasi');
+const groups = [...new Set(data.destinations.map((x) => x.group))];
+---
+<Admin title={`Edit: ${d.name}`} msg={r.msg} err={r.err}>
+  <p><a href="/admin/destinasi">← Semua destinasi</a> · <a href={`/trip/${d.slug}`} target="_blank">Lihat halaman ↗</a></p>
+  <form method="post">
+    <div class="card">
+      <div class="row">
+        <div><label>Nama</label><input name="name" value={d.name} required /></div>
+        <div><label>Harga per orang (Rp)</label><input type="number" name="price" value={d.price} required /></div>
+      </div>
+      <div class="row">
+        <div><label>Kategori</label><input name="group" value={d.group} list="groups" /><datalist id="groups">{groups.map((x) => <option value={x} />)}</datalist></div>
+        <div><label>Lokasi</label><input name="region" value={d.region} /></div>
+        <div><label>Tingkat kesulitan</label><select name="difficulty">{['Mudah', 'Sedang', 'Menantang'].map((x) => <option selected={x === d.difficulty}>{x}</option>)}</select></div>
+        <div><label>Durasi</label><input name="duration" value={d.duration} /></div>
+      </div>
+      <label>Tagline <small>(1 kalimat di kartu destinasi)</small></label><input name="tagline" value={d.tagline} />
+      <label>Deskripsi</label><textarea name="description">{d.description}</textarea>
+      <label>Meeting point</label><input name="meetingPoint" value={d.meetingPoint} />
+    </div>
+    <div class="card">
+      <label>Foto <small>(satu URL per baris, foto pertama jadi foto utama. Upload di menu Media lalu salin URL-nya)</small></label>
+      <textarea name="photos">{d.photos.join('\n')}</textarea>
+      <div class="grid g4" style="margin-top:10px">{d.photos.map((p) => <img class="thumb" src={p} alt="" />)}</div>
+    </div>
+    <div class="card">
+      <label>Itinerary <small>(format per baris: jam | kegiatan)</small></label>
+      <textarea name="itinerary">{d.itinerary.map((x) => `${x.time} | ${x.text}`).join('\n')}</textarea>
+      <div class="row">
+        <div><label>Sudah termasuk <small>(satu per baris)</small></label><textarea name="includes">{d.includes.join('\n')}</textarea></div>
+        <div><label>Belum termasuk <small>(satu per baris)</small></label><textarea name="excludes">{d.excludes.join('\n')}</textarea></div>
+      </div>
+      <label>FAQ <small>(format per baris: pertanyaan :: jawaban)</small></label>
+      <textarea name="faq">{d.faq.map((x) => `${x.q} :: ${x.a}`).join('\n')}</textarea>
+    </div>
+    <div class="card">
+      <label>Judul SEO <span class="counter" data-for="seoTitle" data-max="60"></span></label><input id="seoTitle" name="seoTitle" value={d.seoTitle} />
+      <label>Meta description <span class="counter" data-for="seoDesc" data-max="155"></span></label><textarea id="seoDesc" name="seoDesc" style="min-height:60px">{d.seoDesc}</textarea>
+    </div>
+    <p><button>Simpan destinasi</button></p>
+  </form>
+  <script is:inline>
+    document.querySelectorAll('.counter').forEach((c) => { const el = document.getElementById(c.dataset.for); const max = +c.dataset.max; const f = () => { c.textContent = el.value.length + '/' + max; c.classList.toggle('bad', el.value.length > max); }; el.addEventListener('input', f); f(); });
+  </script>
+</Admin>

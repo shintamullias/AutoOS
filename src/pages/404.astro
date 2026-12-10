@@ -1,0 +1,8 @@
+---
+import Base from '../layouts/Base.astro';
+import { load } from '../lib/store.js';
+const data = await load();
+---
+<Base title="Halaman tidak ditemukan | Transgo Buddies" description="Halaman yang kamu cari nggak ada." settings={data.settings} noindex>
+  <section class="page-hero"><div class="wrap"><span class="script">Waduh, nyasar</span><h1>Halaman nggak ketemu</h1><p><a class="btn btn-yellow" href="/jadwal">Lihat jadwal trip</a> <a class="btn btn-ghost" href="/">Ke beranda</a></p></div></section>
+</Base>

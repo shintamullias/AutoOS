@@ -1,0 +1,33 @@
+---
+import { dateShort, dayName, tripType, rupiah, STATUS, waLink, waTripText } from '../lib/util.js';
+const { deps, data, showMonth = false } = Astro.props;
+const byDest = Object.fromEntries(data.destinations.map((d) => [d.slug, d]));
+const BULAN = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+let last = '';
+---
+<div class="deps">
+  {deps.length === 0 && <p class="muted">Belum ada jadwal terdekat. Chat admin buat tanya tanggal berikutnya atau private trip.</p>}
+  {deps.map((x) => {
+    const d = byDest[x.dest];
+    if (!d) return null;
+    const m = x.date.slice(0, 7);
+    const head = showMonth && m !== last ? `${BULAN[Number(m.slice(5)) - 1]} ${m.slice(0, 4)}` : '';
+    last = m;
+    const full = x.status === 'penuh';
+    return (
+      <Fragment>
+        {head && <div class="month">{head}</div>}
+        <div class="dep">
+          <div class="date"><small>{dayName(x.date)}</small><b>{x.date.slice(8).replace(/^0/, '')}</b><small>{dateShort(x.date).split(' ')[1]}</small></div>
+          <img src={d.photos[0]} alt={d.name} loading="lazy" width="64" height="64" />
+          <div class="info">
+            <a href={`/trip/${d.slug}`} style="text-decoration:none"><strong>{d.name}</strong></a>
+            <div class="meta">{tripType(x.date)} · {rupiah(d.price)} · sisa {x.seats}/{x.quota} kursi</div>
+          </div>
+          <span class={`badge b-${x.status}`}>{STATUS[x.status]}</span>
+          {!full && <a class="btn btn-wa" href={waLink(data.settings, waTripText(d, x.date))} target="_blank" rel="noopener">Daftar</a>}
+        </div>
+      </Fragment>
+    );
+  })}
+</div>

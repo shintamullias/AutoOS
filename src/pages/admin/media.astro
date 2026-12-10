@@ -1,0 +1,52 @@
+---
+import { del } from '@vercel/blob';
+import Admin from '../../layouts/Admin.astro';
+import { guard, handle, str } from '../../lib/admin.js';
+import { load } from '../../lib/store.js';
+const g = guard(Astro); if (g) return g;
+const r = await handle(Astro, async (f, data) => {
+  const url = str(f, 'url');
+  data.media = (data.media || []).filter((m) => m.url !== url);
+  try { await del(url); } catch (e) { console.error(e); }
+  return 'Foto dihapus.';
+});
+const data = await load({ fresh: true });
+const media = data.media || [];
+---
+<Admin title="Media" msg={r.msg} err={r.err}>
+  <div class="card">
+    <label>Upload foto <small>(otomatis diperkecil ke lebar 1600 px sebelum diunggah)</small></label>
+    <input type="file" id="file" accept="image/jpeg,image/png,image/webp" multiple />
+    <label>Alt text <small>(deskripsi singkat foto, bagus untuk SEO)</small></label><input id="alt" placeholder="contoh: Peserta open trip di Curug Pelangi" />
+    <p><button id="up" type="button">Upload</button> <span id="st" class="muted"></span></p>
+  </div>
+  {media.length === 0 && <p class="muted">Belum ada foto yang diupload. Foto bawaan website ada di /img/.</p>}
+  <div class="grid g4">{media.map((m) => (
+    <div class="card" style="padding:10px">
+      <img class="thumb" src={m.url} alt={m.alt} loading="lazy" />
+      <input value={m.url} readonly onclick="this.select();navigator.clipboard&&navigator.clipboard.writeText(this.value)" style="margin-top:8px;font-size:12px" />
+      <div class="muted" style="font-size:12px;margin:4px 0">{m.alt || m.name}</div>
+      <form method="post" onsubmit="return confirm('Hapus foto ini? Halaman yang memakainya akan kehilangan foto.')"><input type="hidden" name="url" value={m.url} /><button class="danger" style="padding:5px 10px">Hapus</button></form>
+    </div>
+  ))}</div>
+  <script is:inline>
+    async function shrink(file) {
+      const img = await createImageBitmap(file);
+      const scale = Math.min(1, 1600 / img.width);
+      const c = document.createElement('canvas'); c.width = Math.round(img.width * scale); c.height = Math.round(img.height * scale);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      return new Promise((res) => c.toBlob(res, 'image/jpeg', 0.82));
+    }
+    document.getElementById('up').onclick = async () => {
+      const files = [...document.getElementById('file').files]; const st = document.getElementById('st');
+      if (!files.length) { st.textContent = 'Pilih foto dulu.'; return; }
+      for (const [i, f] of files.entries()) {
+        st.textContent = `Mengunggah ${i + 1}/${files.length}...`;
+        const fd = new FormData(); fd.append('file', await shrink(f), f.name.replace(/\.\w+$/, '.jpg')); fd.append('name', f.name); fd.append('alt', document.getElementById('alt').value);
+        const res = await fetch('/api/upload', { method: 'POST', body: fd });
+        if (!res.ok) { st.textContent = 'Gagal: ' + ((await res.json().catch(() => ({}))).error || res.status); return; }
+      }
+      location.reload();
+    };
+  </script>
+</Admin>

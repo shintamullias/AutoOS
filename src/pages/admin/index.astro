@@ -1,0 +1,46 @@
+---
+import Admin from '../../layouts/Admin.astro';
+import { passwordSet, checkPassword, login, isAuthed, rateLimited } from '../../lib/auth.js';
+import { load } from '../../lib/store.js';
+import { upcoming, publishedPosts, dateLong } from '../../lib/util.js';
+let err = '';
+if (Astro.request.method === 'POST' && passwordSet()) {
+  const ip = Astro.clientAddress || 'x';
+  const form = await Astro.request.formData();
+  if (rateLimited(ip)) err = 'Terlalu banyak percobaan. Coba lagi 10 menit lagi.';
+  else if (checkPassword(String(form.get('password') || ''))) { login(Astro.cookies, Astro.url.protocol === 'https:'); return Astro.redirect('/admin'); }
+  else err = 'Password salah.';
+}
+const authed = isAuthed(Astro.cookies);
+const data = authed ? await load({ fresh: true }) : null;
+---
+{!authed ? (
+<html lang="id"><head><meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" /><meta name="robots" content="noindex" /><title>Masuk · Admin Transgo Buddies</title><link rel="stylesheet" href="/admin.css" /></head>
+<body><div class="login card">
+  <img src="/img/logo.png" alt="Transgo Buddies" height="60" />
+  <h1>Admin Transgo Buddies</h1>
+  {!passwordSet() ? (
+    <div class="alert warn"><b>Password admin belum diatur.</b><br />Di Vercel buka project → Settings → Environment Variables, tambahkan <code>ADMIN_PASSWORD</code> dengan password pilihanmu, lalu Redeploy. Setelah itu halaman ini bisa dipakai login.</div>
+  ) : (
+    <form method="post">
+      {err && <div class="alert err">{err}</div>}
+      <label for="pw">Password</label><input id="pw" type="password" name="password" autocomplete="current-password" required autofocus />
+      <p><button>Masuk</button></p>
+    </form>
+  )}
+</div></body></html>
+) : (
+<Admin title="Ringkasan">
+  <div class="grid g4">
+    <div class="card"><div class="stat">{upcoming(data).length}</div><div class="muted">Jadwal mendatang</div></div>
+    <div class="card"><div class="stat">{data.destinations.length}</div><div class="muted">Destinasi</div></div>
+    <div class="card"><div class="stat">{publishedPosts(data).length}</div><div class="muted">Artikel terbit</div></div>
+    <div class="card"><div class="stat">{data.posts.filter((p) => p.status !== 'published').length}</div><div class="muted">Draf artikel</div></div>
+  </div>
+  <h2>5 keberangkatan berikutnya</h2>
+  <table><tr><th>Tanggal</th><th>Destinasi</th><th>Sisa kursi</th><th>Status</th></tr>
+    {upcoming(data, { limit: 5 }).map((x) => <tr><td>{dateLong(x.date)}</td><td>{data.destinations.find((d) => d.slug === x.dest)?.name}</td><td>{x.seats}/{x.quota}</td><td>{x.status}</td></tr>)}
+  </table>
+  <p style="margin-top:16px"><a class="btn" href="/admin/jadwal">Kelola jadwal</a> <a class="btn sec" href="/admin/blog/baru">Tulis artikel baru</a></p>
+</Admin>
+)}

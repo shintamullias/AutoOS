@@ -1,0 +1,37 @@
+---
+import Base from '../layouts/Base.astro';
+import Faq from '../components/Faq.astro';
+import { load } from '../lib/store.js';
+import { waLink } from '../lib/util.js';
+const data = await load();
+const s = data.settings;
+const wa = waLink(s, 'Halo kak, mau tanya private trip untuk rombongan. Jumlah orang: ..., tanggal: ..., destinasi: ...');
+const faq = [
+  { q: 'Minimal berapa orang untuk private trip?', a: 'Chat admin dengan jumlah orang dan tanggalnya, nanti dibuatkan penawaran sesuai rombongan.' },
+  { q: 'Boleh pilih destinasi di luar daftar?', a: 'Boleh. Ceritakan maunya ke mana, admin bantu cek rute dan perizinannya.' },
+  { q: 'Bisa untuk outing kantor?', a: 'Bisa. Itinerary, titik jemput, dan sesi tambahan bisa disesuaikan.' },
+];
+---
+<Base title="Private Trip Bogor untuk Kantor, Keluarga & Komunitas | Transgo Buddies" description="Private trip Bogor dan sekitarnya untuk rombongan kantor, keluarga, atau komunitas. Tanggal dan destinasi bebas, transport, tiket, guide, dan dokumentasi diurus." settings={s} waText="Halo kak, mau tanya private trip">
+  <section class="page-hero"><div class="wrap"><span class="script">Rombongan sendiri</span><h1>Private Trip Bogor</h1><p class="muted">Tanggal dan destinasi kamu yang tentukan. Cocok buat outing kantor, keluarga, atau komunitas.</p><a class="btn btn-wa" href={wa} target="_blank" rel="noopener">Minta Penawaran</a></div></section>
+  <section class="section"><div class="wrap">
+    <div class="why">
+      <div class="item"><div class="num">01</div><h3>Transport AC PP</h3><p class="muted">Jemput di titik kumpul yang disepakati.</p></div>
+      <div class="item"><div class="num">02</div><h3>Tiket &amp; perizinan</h3><p class="muted">Termasuk untuk rombongan besar.</p></div>
+      <div class="item"><div class="num">03</div><h3>Guide &amp; dokumentasi</h3><p class="muted">Foto dan video momen rombongan.</p></div>
+      <div class="item"><div class="num">04</div><h3>Itinerary sesuai request</h3><p class="muted">Destinasi dan tanggal kamu yang pilih.</p></div>
+    </div>
+    <h2 style="margin-top:48px">Open trip vs private trip</h2>
+    <div class="box" style="overflow-x:auto"><table style="width:100%;border-collapse:collapse">
+      <thead><tr><th style="text-align:left;padding:8px"></th><th style="text-align:left;padding:8px">Open trip</th><th style="text-align:left;padding:8px">Private trip</th></tr></thead>
+      <tbody>
+        <tr><td style="padding:8px"><b>Peserta</b></td><td style="padding:8px">Gabung dengan peserta lain</td><td style="padding:8px">Cuma rombonganmu</td></tr>
+        <tr><td style="padding:8px"><b>Harga</b></td><td style="padding:8px">Lebih hemat, biaya dibagi banyak orang</td><td style="padding:8px">Sesuai rombongan, makin ramai makin murah per orang</td></tr>
+        <tr><td style="padding:8px"><b>Jadwal</b></td><td style="padding:8px">Sabtu, Minggu &amp; Senin</td><td style="padding:8px">Bebas</td></tr>
+        <tr><td style="padding:8px"><b>Cocok buat</b></td><td style="padding:8px">Solo traveler &amp; pemula</td><td style="padding:8px">Kantor, keluarga, komunitas</td></tr>
+      </tbody></table></div>
+    <h2 style="margin-top:48px">Cara pesan</h2>
+    <ol class="box" style="padding-left:40px"><li>Chat admin, ceritakan mau ke mana, kapan, dan berapa orang.</li><li>Terima penawaran harga.</li><li>DP 50% lewat transfer bank atau QRIS untuk kunci tanggal.</li><li>Berangkat! Logistik kami yang urus.</li></ol>
+    <h2 style="margin-top:48px">FAQ</h2><Faq items={faq} />
+  </div></section>
+</Base>

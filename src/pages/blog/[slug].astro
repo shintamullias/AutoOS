@@ -1,0 +1,42 @@
+---
+import Base from '../../layouts/Base.astro';
+import DepList from '../../components/DepList.astro';
+import Faq from '../../components/Faq.astro';
+import { load } from '../../lib/store.js';
+import { isPublished, renderMarkdown, upcoming, waLink, fmtDateTime, words } from '../../lib/util.js';
+import { isAuthed } from '../../lib/auth.js';
+const data = await load();
+const p = data.posts.find((x) => x.slug === Astro.params.slug);
+const preview = p && !isPublished(p) && isAuthed(Astro.cookies);
+if (!p || (!isPublished(p) && !preview)) return new Response(null, { status: 404 });
+const { html, toc } = renderMarkdown(p.content);
+// CTA di tengah artikel: sisipkan setelah H2 ke-3
+const parts = html.split(/(?=<h2 )/);
+const mid = Math.min(3, parts.length - 1);
+const first = parts.slice(0, mid).join('');
+const rest = parts.slice(mid).join('');
+const deps = upcoming(data, { dest: p.relatedDestination || undefined, limit: 3 });
+const url = new URL(`/blog/${p.slug}`, Astro.site).href;
+const ld = [
+  { '@context': 'https://schema.org', '@type': 'BlogPosting', headline: p.title, description: p.seoDesc, image: new URL(p.cover, Astro.site).href, datePublished: p.publishAt, dateModified: p.updatedAt || p.publishAt, wordCount: words(p.content), author: { '@type': 'Organization', name: 'Transgo Buddies' }, publisher: { '@type': 'Organization', name: 'Transgo Buddies', logo: { '@type': 'ImageObject', url: new URL('/img/logo.png', Astro.site).href } }, mainEntityOfPage: url, keywords: p.keyword },
+  ...(p.faq?.length ? [{ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: p.faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) }] : []),
+];
+const wa = waLink(data.settings, `Halo kak, habis baca "${p.title}", mau tanya jadwal open trip`);
+---
+<Base title={p.seoTitle || p.title} description={p.seoDesc || p.excerpt} image={p.cover} settings={data.settings} jsonld={ld} noindex={preview}>
+  {preview && <div class="promo" style="background:var(--orange)">Pratinjau draf. Artikel ini belum terbit.</div>}
+  <section class="page-hero"><div class="wrap" style="max-width:860px"><a href="/blog" class="tag" style="text-decoration:none">{p.category}</a><h1 style="margin-top:12px">{p.title}</h1><p class="muted">Transgo Buddies · {fmtDateTime(p.publishAt) || 'Draf'}</p></div></section>
+  <section class="section" style="padding-top:12px"><div class="wrap" style="max-width:860px">
+    <article class="article">
+      <img src={p.cover} alt={p.coverAlt || p.title} style="width:100%;aspect-ratio:2/1;object-fit:cover;margin-bottom:24px" />
+      {toc.length > 2 && <nav class="toc"><strong>Isi artikel</strong><ol>{toc.map((t) => <li><a href={`#${t.id}`}>{t.text}</a></li>)}</ol></nav>}
+      <div set:html={first} />
+      <div class="cta-band" style="margin:28px 0"><div style="padding:28px 20px"><h3 style="color:var(--yellow)">Mau langsung berangkat?</h3><p>Cek jadwal terdekat atau chat admin, kursi tiap trip cuma 15.</p><a class="btn btn-wa" href={wa} target="_blank" rel="noopener">Chat Admin</a></div></div>
+      <div set:html={rest} />
+      {p.faq?.length > 0 && <Fragment><h2>FAQ</h2><Faq items={p.faq} /></Fragment>}
+    </article>
+    <h2 style="margin-top:40px">Jadwal open trip terdekat</h2>
+    <DepList deps={deps} data={data} />
+    <div class="cta-band" style="margin-top:32px"><div><h2>Siap Kabur dari Rutinitas?</h2><a class="btn btn-wa" href={wa} target="_blank" rel="noopener">{data.settings.ctaText}</a></div></div>
+  </div></section>
+</Base>

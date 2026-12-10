@@ -1,0 +1,21 @@
+---
+import { hasStore } from '../lib/store.js';
+const { title, msg = '', err = '' } = Astro.props;
+const path = Astro.url.pathname;
+const nav = [['/admin', 'Ringkasan'], ['/admin/jadwal', 'Jadwal'], ['/admin/destinasi', 'Destinasi'], ['/admin/blog', 'Blog'], ['/admin/media', 'Media'], ['/admin/testimoni', 'Testimoni'], ['/admin/pengaturan', 'Pengaturan']];
+---
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" /><meta name="robots" content="noindex" /><title>{title} · Admin Transgo Buddies</title><link rel="icon" href="/img/logo.png" /><link rel="stylesheet" href="/admin.css" /></head>
+<body>
+  <header class="top"><a href="/admin" class="brand"><img src="/img/logo.png" alt="" height="36" /> Admin</a>
+    <nav>{nav.map(([h, l]) => <a href={h} class={(h === '/admin' ? path === h : path.startsWith(h)) ? 'on' : ''}>{l}</a>)}</nav>
+    <div class="right"><a href="/" target="_blank">Lihat website ↗</a><form method="post" action="/admin/logout"><button class="link">Keluar</button></form></div>
+  </header>
+  <main class="wrap">
+    {!hasStore() && <div class="alert warn"><b>Penyimpanan belum tersambung.</b> Website memakai data awal dan perubahan belum bisa disimpan. Di Vercel, buka project → Storage → Create → Blob, lalu sambungkan ke project ini dan redeploy.</div>}
+    {msg && <div class="alert ok">{msg}</div>}
+    {err && <div class="alert err">{err}</div>}
+    <h1>{title}</h1>
+    <slot />
+  </main>
+</body></html>

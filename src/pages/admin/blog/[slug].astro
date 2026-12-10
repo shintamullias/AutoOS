@@ -1,0 +1,98 @@
+---
+import Admin from '../../../layouts/Admin.astro';
+import { guard, handle, str, pairs } from '../../../lib/admin.js';
+import { load } from '../../../lib/store.js';
+import { slugify } from '../../../lib/util.js';
+const g = guard(Astro); if (g) return g;
+const isNew = Astro.params.slug === 'baru';
+const r = await handle(Astro, (f, data) => {
+  if (str(f, 'action') === 'delete') { data.posts = data.posts.filter((p) => p.slug !== Astro.params.slug); return { redirect: '/admin/blog', msg: 'Artikel dihapus.' }; }
+  const slug = slugify(str(f, 'slug') || str(f, 'title'));
+  if (!slug) throw new Error('Judul wajib diisi');
+  const clash = data.posts.find((p) => p.slug === slug && p.slug !== Astro.params.slug);
+  if (clash) throw new Error('Slug sudah dipakai artikel lain');
+  const pubLocal = str(f, 'publishAt');
+  const post = {
+    slug, title: str(f, 'title'), category: str(f, 'category'), keyword: str(f, 'keyword'),
+    seoTitle: str(f, 'seoTitle'), seoDesc: str(f, 'seoDesc'), excerpt: str(f, 'excerpt'),
+    cover: str(f, 'cover') || '/img/curug-pelangi.jpg', coverAlt: str(f, 'coverAlt'),
+    relatedDestination: str(f, 'relatedDestination'), content: String(f.get('content') || ''),
+    faq: pairs(f.get('faq'), '::').map(([q, a]) => ({ q, a })),
+    status: str(f, 'status'), publishAt: pubLocal ? new Date(pubLocal + ':00+07:00').toISOString() : (str(f, 'status') === 'published' ? new Date().toISOString() : ''),
+    updatedAt: new Date().toISOString(),
+  };
+  const i = data.posts.findIndex((p) => p.slug === Astro.params.slug);
+  if (i >= 0) data.posts[i] = post; else data.posts.push(post);
+  return { redirect: `/admin/blog/${slug}?ok=1`, msg: 'Artikel disimpan.' };
+});
+if (r.redirect) return Astro.redirect(r.redirect);
+const data = await load({ fresh: true });
+const p = isNew ? { slug: '', title: '', category: 'SEO', keyword: '', seoTitle: '', seoDesc: '', excerpt: '', cover: '', coverAlt: '', relatedDestination: '', content: '', faq: [], status: 'draft', publishAt: '' } : data.posts.find((x) => x.slug === Astro.params.slug);
+if (!p) return Astro.redirect('/admin/blog');
+const localPub = p.publishAt ? new Date(new Date(p.publishAt).getTime() + 7 * 3600e3).toISOString().slice(0, 16) : '';
+const msg = r.msg || (Astro.url.searchParams.has('ok') ? 'Artikel disimpan.' : '');
+---
+<Admin title={isNew ? 'Artikel baru' : 'Edit artikel'} msg={msg} err={r.err}>
+  <p><a href="/admin/blog">← Semua artikel</a>{!isNew && <Fragment> · <a href={`/blog/${p.slug}`} target="_blank">Pratinjau ↗</a></Fragment>}</p>
+  <form method="post" id="post">
+    <div class="grid" style="grid-template-columns:minmax(0,2fr) minmax(260px,1fr);align-items:start">
+      <div>
+        <div class="card">
+          <label>Judul</label><input id="title" name="title" value={p.title} required />
+          <label>Isi artikel <small>(Markdown: ## untuk subjudul, **tebal**, - untuk daftar, [teks](link))</small> <span class="counter" id="wc"></span></label>
+          <textarea class="big" id="content" name="content">{p.content}</textarea>
+          <label>FAQ <small>(per baris: pertanyaan :: jawaban)</small></label>
+          <textarea name="faq">{(p.faq || []).map((x) => `${x.q} :: ${x.a}`).join('\n')}</textarea>
+        </div>
+      </div>
+      <div>
+        <div class="card">
+          <label>Status</label><select name="status"><option value="draft" selected={p.status !== 'published'}>Draf</option><option value="published" selected={p.status === 'published'}>Terbit</option></select>
+          <label>Tanggal terbit (WIB) <small>(isi tanggal ke depan untuk menjadwalkan)</small></label><input type="datetime-local" name="publishAt" value={localPub} />
+          <label>Kategori</label><select name="category">{['SEO', 'Sales', 'Evergreen'].map((c) => <option selected={c === p.category}>{c}</option>)}</select>
+          <label>Destinasi terkait <small>(untuk kotak jadwal)</small></label><select name="relatedDestination"><option value="">Semua</option>{data.destinations.map((d) => <option value={d.slug} selected={d.slug === p.relatedDestination}>{d.name}</option>)}</select>
+          <p style="display:flex;gap:8px;margin-top:14px"><button>Simpan</button></p>
+        </div>
+        <div class="card">
+          <label>Keyword utama</label><input id="keyword" name="keyword" value={p.keyword} />
+          <label>Slug URL</label><input id="slug" name="slug" value={p.slug} placeholder="otomatis dari judul" />
+          <label>Judul SEO <span class="counter" data-for="seoTitle" data-max="60"></span></label><input id="seoTitle" name="seoTitle" value={p.seoTitle} />
+          <label>Meta description <span class="counter" data-for="seoDesc" data-max="155"></span></label><textarea id="seoDesc" name="seoDesc" style="min-height:70px">{p.seoDesc}</textarea>
+          <label>Ringkasan <small>(tampil di daftar blog)</small></label><textarea name="excerpt" style="min-height:60px">{p.excerpt}</textarea>
+          <h2>Cek SEO</h2><ul class="checklist" id="seo" style="padding:0"></ul>
+        </div>
+        <div class="card">
+          <label>Foto sampul (URL)</label><input id="cover" name="cover" value={p.cover} />
+          <label>Alt text foto</label><input id="coverAlt" name="coverAlt" value={p.coverAlt} />
+          {p.cover && <img class="thumb" src={p.cover} alt="" style="margin-top:8px" />}
+        </div>
+      </div>
+    </div>
+  </form>
+  {!isNew && <form method="post" onsubmit="return confirm('Hapus artikel ini?')"><input type="hidden" name="action" value="delete" /><button class="danger">Hapus artikel</button></form>}
+  <script is:inline>
+    const $ = (id) => document.getElementById(id);
+    document.querySelectorAll('.counter[data-for]').forEach((c) => { const el = $(c.dataset.for); const max = +c.dataset.max; const f = () => { c.textContent = el.value.length + '/' + max; c.classList.toggle('bad', el.value.length > max || el.value.length === 0); }; el.addEventListener('input', f); f(); });
+    const slugify = (s) => s.toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+    function check() {
+      const kw = $('keyword').value.trim().toLowerCase(); const c = $('content').value; const lc = c.toLowerCase();
+      const first = (c.split(/\n\s*\n/).find((x) => x.trim() && !x.trim().startsWith('#')) || '').toLowerCase();
+      const words = c.split(/\s+/).filter(Boolean).length;
+      $('wc').textContent = words + ' kata';
+      const items = [
+        ['Keyword utama diisi', !!kw],
+        ['Keyword ada di judul', kw && $('title').value.toLowerCase().includes(kw)],
+        ['Keyword ada di judul SEO', kw && $('seoTitle').value.toLowerCase().includes(kw)],
+        ['Keyword ada di slug', kw && ($('slug').value || slugify($('title').value)).includes(slugify(kw))],
+        ['Keyword ada di paragraf pertama', kw && first.includes(kw)],
+        ['Keyword ada di salah satu subjudul (##)', kw && /^##\s.*$/gm.test(c) && (c.match(/^##\s.*$/gm) || []).some((h) => h.toLowerCase().includes(kw))],
+        ['Meta description 120–155 karakter', $('seoDesc').value.length >= 120 && $('seoDesc').value.length <= 155],
+        ['Panjang artikel minimal 900 kata', words >= 900],
+        ['Ada link ke halaman jadwal atau trip', /\]\(\/(jadwal|trip\/)/.test(c)],
+        ['Foto sampul punya alt text', !!$('coverAlt').value.trim()],
+      ];
+      $('seo').innerHTML = items.map(([t, ok]) => `<li class="${ok ? 'ok' : 'no'}">${t}</li>`).join('');
+    }
+    document.getElementById('post').addEventListener('input', check); check();
+  </script>
+</Admin>

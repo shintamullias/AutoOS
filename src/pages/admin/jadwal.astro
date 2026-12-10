@@ -1,0 +1,83 @@
+---
+import Admin from '../../layouts/Admin.astro';
+import { guard, handle, str, num } from '../../lib/admin.js';
+import { load } from '../../lib/store.js';
+import { todayWIB, dayName, tripType, STATUS } from '../../lib/util.js';
+const g = guard(Astro); if (g) return g;
+const r = await handle(Astro, (f, data) => {
+  const action = str(f, 'action');
+  if (action === 'add') {
+    const date = str(f, 'date'); const dest = str(f, 'dest');
+    if (!date || !dest) throw new Error('Tanggal dan destinasi wajib diisi');
+    const quota = num(f, 'quota') || 15;
+    data.departures.push({ id: `dep-${date}-${Date.now().toString(36)}`, dest, date, quota, seats: quota, status: 'buka' });
+    return 'Jadwal ditambahkan.';
+  }
+  if (action === 'update') {
+    const x = data.departures.find((d) => d.id === str(f, 'id')); if (!x) throw new Error('Jadwal tidak ditemukan');
+    Object.assign(x, { dest: str(f, 'dest'), date: str(f, 'date'), quota: num(f, 'quota'), seats: num(f, 'seats'), status: str(f, 'status') });
+    if (x.seats <= 0 && x.status === 'buka') x.status = 'penuh';
+    return 'Jadwal diperbarui.';
+  }
+  if (action === 'delete') { data.departures = data.departures.filter((d) => d.id !== str(f, 'id')); return 'Jadwal dihapus.'; }
+  if (action === 'generate') {
+    const month = str(f, 'month'); // YYYY-MM
+    const rot = f.getAll('rot').map(String);
+    if (!/^\d{4}-\d{2}$/.test(month) || rot.length === 0) throw new Error('Pilih bulan dan minimal satu destinasi');
+    const days = new Date(Date.UTC(+month.slice(0, 4), +month.slice(5), 0)).getUTCDate();
+    let i = 0, n = 0;
+    for (let d = 1; d <= days; d++) {
+      const date = `${month}-${String(d).padStart(2, '0')}`;
+      const dow = new Date(date + 'T00:00:00Z').getUTCDay();
+      if (![0, 1, 6].includes(dow)) continue;
+      if (data.departures.some((x) => x.date === date)) continue;
+      data.departures.push({ id: `dep-${date}-${n}`, dest: rot[i++ % rot.length], date, quota: num(f, 'quota') || 15, seats: num(f, 'quota') || 15, status: 'buka' }); n++;
+    }
+    return `${n} jadwal dibuat (Sabtu, Minggu, Senin yang belum ada jadwalnya).`;
+  }
+});
+const data = await load({ fresh: true });
+const showPast = Astro.url.searchParams.has('lama');
+const t = todayWIB();
+const list = data.departures.filter((x) => showPast || x.date >= t).sort((a, b) => a.date.localeCompare(b.date));
+const opts = data.destinations;
+---
+<Admin title="Jadwal trip" msg={r.msg} err={r.err}>
+  <div class="card">
+    <h2 style="margin-top:0">Tambah jadwal</h2>
+    <form method="post" class="row">
+      <input type="hidden" name="action" value="add" />
+      <div><label>Tanggal</label><input type="date" name="date" required /></div>
+      <div><label>Destinasi</label><select name="dest">{opts.map((d) => <option value={d.slug}>{d.name}</option>)}</select></div>
+      <div><label>Kuota</label><input type="number" name="quota" value="15" min="1" /></div>
+      <div style="flex:0"><button>Tambah</button></div>
+    </form>
+  </div>
+  <details class="card"><summary><b>Buat jadwal 1 bulan otomatis</b> <span class="muted">(tiap Sabtu, Minggu, Senin)</span></summary>
+    <form method="post">
+      <input type="hidden" name="action" value="generate" />
+      <div class="row"><div><label>Bulan</label><input type="month" name="month" required /></div><div><label>Kuota</label><input type="number" name="quota" value="15" /></div></div>
+      <label>Destinasi yang dirotasi <small>(urutan sesuai daftar)</small></label>
+      <div class="grid g4">{opts.map((d) => <label style="font-weight:400"><input type="checkbox" name="rot" value={d.slug} checked style="width:auto" /> {d.name}</label>)}</div>
+      <p><button>Buat jadwal</button></p>
+    </form>
+  </details>
+  <p><a href={showPast ? '/admin/jadwal' : '/admin/jadwal?lama'}>{showPast ? 'Sembunyikan jadwal lama' : 'Tampilkan juga jadwal yang sudah lewat'}</a></p>
+  <div style="overflow-x:auto"><table>
+    <tr><th>Tanggal</th><th class="hide-sm">Hari</th><th>Destinasi</th><th>Kuota</th><th>Sisa</th><th>Status</th><th></th></tr>
+    {list.map((x) => (
+      <tr>
+        <td><input form={`f-${x.id}`} type="date" name="date" value={x.date} /></td>
+        <td class="hide-sm">{dayName(x.date)} · {tripType(x.date)}</td>
+        <td><select form={`f-${x.id}`} name="dest">{opts.map((d) => <option value={d.slug} selected={d.slug === x.dest}>{d.name}</option>)}</select></td>
+        <td><input form={`f-${x.id}`} type="number" name="quota" value={x.quota} style="width:70px" /></td>
+        <td><input form={`f-${x.id}`} type="number" name="seats" value={x.seats} style="width:70px" /></td>
+        <td><select form={`f-${x.id}`} name="status">{Object.entries(STATUS).map(([k, v]) => <option value={k} selected={k === x.status}>{v}</option>)}</select></td>
+        <td style="white-space:nowrap">
+          <form id={`f-${x.id}`} method="post" style="display:inline"><input type="hidden" name="action" value="update" /><input type="hidden" name="id" value={x.id} /><button>Simpan</button></form>
+          <form method="post" style="display:inline" onsubmit="return confirm('Hapus jadwal ini?')"><input type="hidden" name="action" value="delete" /><input type="hidden" name="id" value={x.id} /><button class="danger">Hapus</button></form>
+        </td>
+      </tr>
+    ))}
+  </table></div>
+</Admin>

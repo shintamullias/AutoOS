@@ -1,0 +1,17 @@
+{
+  "name": "transgo-buddies-web",
+  "type": "module",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview"
+  },
+  "dependencies": {
+    "@astrojs/vercel": "^12.0.1",
+    "@vercel/blob": "^2.9.0",
+    "astro": "^7.5.0",
+    "marked": "^18.4.1"
+  }
+}
